@@ -65,14 +65,38 @@ def main():
         if archive_file.is_file():
             with ZipFile(archive_file) as file:
                 names = set(file.namelist())
+                hitb_page_cache = ({name: file.read(name) for name in names}
+                                   if directory.name == 'hitb' else {})
         else:
             names = {path.relative_to(archive_dir).as_posix() for path in archive_dir.rglob('*') if path.is_file()}
+            hitb_page_cache = {}
+
+        def read_page(name):
+            return hitb_page_cache[name] if name in hitb_page_cache else archive.read(name)
+
         for url in configured:
             member = next((name for name in member_candidates(directory.name, url) if name in names), None)
             if member is None:
                 continue
-            soup = BeautifulSoup(archive.read(member), 'html.parser')
+            soup = BeautifulSoup(read_page(member), 'html.parser')
             linked = {urldefrag(urljoin(url, str(tag['href'])))[0] for tag in soup.select('a[href]')}
+            if directory.name == 'hitb':
+                # HITB's older conference pages link to speaker profiles, which
+                # in turn link to the individual session records.
+                queue = [link for link in linked if _is_hitb_detail_page(link)]
+                visited = {url}
+                while queue:
+                    detail_url = queue.pop()
+                    if detail_url in visited:
+                        continue
+                    visited.add(detail_url)
+                    detail_member = next((name for name in member_candidates(directory.name, detail_url) if name in names), None)
+                    if detail_member is None:
+                        continue
+                    detail_soup = BeautifulSoup(read_page(detail_member), 'html.parser')
+                    more = {urldefrag(urljoin(detail_url, str(tag['href'])))[0] for tag in detail_soup.select('a[href]')}
+                    linked.update(more)
+                    queue.extend(link for link in more if link not in visited and _is_hitb_detail_page(link))
             if directory.name == 'pwn2own':
                 from scrapers.assessors.pwn2own import _member
                 queue = [link for link in linked if urlsplit(link).path == '/blog' and 'tag=Pwn2Own' in urlsplit(link).query]
@@ -89,13 +113,24 @@ def main():
                     linked.update(more)
                     queue.extend(link for link in more if urlsplit(link).path == '/blog' and 'tag=Pwn2Own' in urlsplit(link).query and link not in seen)
             # Direct source URLs are already counted without an index mapping.
-            indirect = (linked & source_urls[directory.name]) - set(configured)
+            if directory.name == 'hitb':
+                record_urls = source_urls[directory.name]
+                record_paths = {urlsplit(record_url).path.rstrip('/'): record_url for record_url in record_urls}
+                indirect = {record_paths[urlsplit(link).path.rstrip('/')]
+                            for link in linked if urlsplit(link).path.rstrip('/') in record_paths}
+            else:
+                indirect = (linked & source_urls[directory.name]) - set(configured)
             if indirect:
                 pages[url] = sorted(indirect)
         output = directory / 'page-source-links.json'
         if pages or output.exists():
             output.write_text(json.dumps(pages, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
         print(f'{directory.name}: {len(pages)}/{len(configured)} archived pages, {sum(map(len, pages.values()))} matching record links')
+
+
+def _is_hitb_detail_page(url):
+    path = urlsplit(url).path.casefold()
+    return any(f'/{kind}/' in path for kind in ('speaker', 'speakers', 'session', 'sessions'))
 
 
 if __name__ == '__main__':

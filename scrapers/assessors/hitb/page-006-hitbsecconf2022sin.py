@@ -1,15 +1,17 @@
-"""Standalone parser for archive page https://conference.hitb.org/hitbsecconf2022sin/commsec-track/."""
+"""Standalone parser for archive page https://archive.conference.hitb.org/hitbsecconf2022sin/."""
 from __future__ import annotations
 
 # This file owns exactly one archived page; do not broaden its URL scope.
-PAGE_ID = 'page-005-hitbsecconf2022sin-commsec-track'
-SOURCE_URL = 'https://conference.hitb.org/hitbsecconf2022sin/commsec-track/'
+PAGE_ID = 'page-006-hitbsecconf2022sin'
+SOURCE_URL = 'https://archive.conference.hitb.org/hitbsecconf2022sin/'
 YEAR = 2022
 
 """HITB Security Conference archive scraper."""
 
 import json
+import logging
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -24,11 +26,15 @@ from scrapers.models import Request
 from scrapers.schema import AssessorMetadata, build_endorsement_record
 
 
+LOGGER = logging.getLogger(__name__)
+
+
 @dataclass(frozen=True, slots=True)
 class HitbResult:
     source: str
     endorsements: int
     output: Path
+    status: str = "parsed"
 
 
 class HitbScraper:
@@ -50,33 +56,42 @@ class HitbScraper:
         self.catalog = EnrichmentCatalog.from_directory(Path("data/enrichments"))
         self.fetch = HttpClient(assessor_id=self.assessor_id, scraper_id=self.scraper_id,
                                 timeout=timeout, retries=retries).fetch
+        self._archive_updates: dict[str, bytes] = {}
 
     def run(self) -> list[HitbResult]:
         results: list[HitbResult] = []
-        seen: set[tuple[str, str, int]] = set()
+        seen: set[tuple[str, str, str]] = set()
         for source in self.sources:
-            main_member = urlsplit(source).path.strip("/")
-            body = self.archive.read(main_member)
+            main_member = urlsplit(source).path.strip("/") or "index.html"
+            body = self._load_pages([source]).get(source)
             if body is None:
-                body = self.fetch(Request(source)).body
-                self.archive.write(main_member, body)
+                LOGGER.warning("Skipping HITB source that could not be retrieved: %s", source)
+                results.append(HitbResult(source, 0, Path(), "failed"))
+                continue
             detail_urls = _session_urls(body, source)
+            # Older HITB programme pages link to speaker profiles rather than
+            # directly to talks. Those profiles expose the speaker's related
+            # conference sessions, which are the records we want to capture.
+            if not detail_urls:
+                speaker_urls = _speaker_urls(body, source)
+                speaker_pages = self._load_pages(speaker_urls)
+                for speaker_url, speaker_body in speaker_pages.items():
+                    detail_urls.extend(_session_urls(speaker_body, speaker_url))
+            detail_urls = sorted(set(detail_urls))
             rows: list[tuple[str, str, str, str]] = []
-            for detail_url in detail_urls:
-                member = urlsplit(detail_url).path.strip("/")
-                detail = self.archive.read(member)
-                if detail is None:
-                    detail = self.fetch(Request(detail_url)).body
-                    self.archive.write(member, detail)
+            detail_pages = self._load_pages(detail_urls)
+            for detail_url, detail in detail_pages.items():
                 rows.extend(parse_hitb_session(detail, detail_url))
             unique = {(title.casefold(), name.casefold()): (title, name, description, url)
                       for title, name, description, url in rows}
             records = []
             names: dict[str, dict[str, object]] = {}
-            year_match = re.search(r"20\d{2}", source)
+            year_match = re.search(r"(?:19|20)\d{2}", source)
             year = int(year_match.group()) if year_match else 0
+            edition_match = re.search(r"hitbsecconf((?:19|20)\d{2}[a-z]+|(?:19|20)\d{2})(?:/|$)", source, re.I)
+            edition = edition_match.group(1).casefold() if edition_match else str(year)
             for title, name, description, url in unique.values():
-                dedupe_key = (title.casefold(), name.casefold(), year)
+                dedupe_key = (title.casefold(), name.casefold(), edition)
                 if dedupe_key in seen:
                     continue
                 seen.add(dedupe_key)
@@ -93,7 +108,7 @@ class HitbScraper:
                 ))
                 names[name] = {"name": name, "biography": "", "contact": []}
             member_parts = Path(main_member).parts
-            output_stem = "-".join(member_parts[-2:]) if member_parts[-1] == "conference" else member_parts[-1]
+            output_stem = "-".join(member_parts[-2:]) if len(member_parts) > 1 else member_parts[0]
             output = self.output_directory / f"{output_stem}.json"
             output.parent.mkdir(parents=True, exist_ok=True)
             if self.overwrite or not output.exists():
@@ -103,14 +118,68 @@ class HitbScraper:
                 json.dumps(list(names.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
             results.append(HitbResult(source, len(records), output))
+        self.archive.write_many(self._archive_updates)
         return results
+
+    def _load_pages(self, urls: list[str]) -> dict[str, bytes]:
+        """Load cached pages and fetch missing ones concurrently, writing ZIP updates serially."""
+        pages: dict[str, bytes] = {}
+        pending: dict[str, str] = {}
+        for url in dict.fromkeys(urls):
+            member = urlsplit(url).path.strip("/") or "index.html"
+            if member.endswith("/"):
+                member += "index.html"
+            cached = self.archive.read(member)
+            if cached is not None:
+                pages[url] = cached
+            else:
+                pending[url] = member
+
+        fetched: dict[str, bytes] = {}
+        with ThreadPoolExecutor(max_workers=12) as executor:
+            jobs = {
+                executor.submit(self.fetch, Request(_fetch_url(url))): url
+                for url in pending
+            }
+            for job in as_completed(jobs):
+                url = jobs[job]
+                try:
+                    fetched[url] = job.result().body
+                except Exception as exc:
+                    LOGGER.warning("Could not retrieve HITB page %s: %s", url, exc)
+
+        for url, body in fetched.items():
+            self._archive_updates[pending[url]] = body
+            pages[url] = body
+        return pages
 
 
 def _session_urls(html: bytes | str, source_url: str) -> list[str]:
     soup = BeautifulSoup(html, "html.parser")
     urls = {urljoin(source_url, link["href"]) for link in soup.find_all("a", href=True)
-            if "/session/" in link["href"]}
+            if re.search(r"/sessions?/[^/?#]+", link["href"], re.I)}
     return sorted(urls)
+
+
+def _speaker_urls(html: bytes | str, source_url: str) -> list[str]:
+    soup = BeautifulSoup(html, "html.parser")
+    urls = set()
+    for link in soup.find_all("a", href=True):
+        href = link["href"]
+        absolute = urljoin(source_url, href)
+        path_parts = [part for part in urlsplit(absolute).path.split("/") if part]
+        if len(path_parts) >= 2 and path_parts[-2].casefold() in {"speaker", "speakers"}:
+            urls.add(absolute)
+    return sorted(urls)
+
+
+def _fetch_url(url: str) -> str:
+    """Use HITB's archive host for historic pages that still link to the live host."""
+    parsed = urlsplit(url)
+    match = re.search(r"hitbsecconf((?:19|20)\d{2})", parsed.path, re.I)
+    if parsed.hostname == "conference.hitb.org" and match and int(match.group(1)) <= 2022:
+        return parsed._replace(scheme="https", netloc="archive.conference.hitb.org").geturl()
+    return url
 
 
 def parse_hitb_session(html: bytes | str, source_url: str) -> list[tuple[str, str, str, str]]:
@@ -127,7 +196,7 @@ def parse_hitb_session(html: bytes | str, source_url: str) -> list[tuple[str, st
         return []
     speakers: list[str] = []
     for link in soup.find_all("a", href=True):
-        if "/speaker/" not in link["href"]:
+        if not re.search(r"/speakers?/[^/?#]+", link["href"], re.I):
             continue
         name = " ".join(link.get_text(" ", strip=True).split())
         if name and name not in speakers:
@@ -189,7 +258,7 @@ def _title_words(value: str) -> set[str]:
     return {word for word in value.split() if len(word) >= 4 and word not in {"with", "from", "into", "that", "this", "your", "about"}}
 
 
+
+
 def parse_page(body: bytes | str, source_url: str = SOURCE_URL):
     return parse_hitb_session(body, source_url)
-
-

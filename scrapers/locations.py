@@ -27,8 +27,29 @@ def endorsement_location(assessor_id: str, url: str, subtitle: str | None, year:
             return "United Arab Emirates"
         return None
     if assessor_id == "hitb":
-        match = re.search(r"hitbsecconf(2022sin|2023ams|2023hkt|2024bkk)", source)
-        return {"2022sin": "Singapore", "2023ams": "Netherlands", "2023hkt": "Thailand", "2024bkk": "Thailand"}.get(match.group(1)) if match else None
+        if re.search(r"hitbsecconf2005(?:/|$)", source):
+            return "Bahrain"
+        if re.search(r"hitbsecconf(?:2003|2004)(?:/|$)", source):
+            return "Malaysia"
+        match = re.search(r"hitbsecconf(?:19|20)\d{2}([a-z]+)", source)
+        if not match:
+            return None
+        edition = re.search(r"hitbsecconf((?:19|20)\d{2})([a-z]+)", source)
+        if edition and edition.group(1) in {"2020", "2021"}:
+            return None  # These editions were held virtually.
+        return {
+            "bhr": "Bahrain",
+            "kl": "Malaysia",
+            "kul": "Malaysia",
+            "dxb": "United Arab Emirates",
+            "dubai": "United Arab Emirates",
+            "ams": "Netherlands",
+            "sin": "Singapore",
+            "pek": "China",
+            "hkt": "Thailand",
+            "bkk": "Thailand",
+            "auh": "United Arab Emirates",
+        }.get(match.group(1))
     if assessor_id == "acm-ccs":
         return "Netherlands" if year == 2026 and "ccs2026" in source else None
     if assessor_id == "rsa-conference":

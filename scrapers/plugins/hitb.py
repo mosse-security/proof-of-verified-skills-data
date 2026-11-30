@@ -20,8 +20,16 @@ class HitbArchiveScraper(BaseCollectionScraper):
             retries=context.retries,
         ).run()
         return CollectionScraperResult(
-            pages=len(results),
-            endorsements=sum(item.endorsements for item in results),
-            created=len(results),
-            output_files=tuple(item.output for item in results),
+            pages=sum(item.status == "parsed" for item in results),
+            endorsements=sum(item.endorsements for item in results if item.status == "parsed"),
+            created=sum(item.status == "parsed" for item in results),
+            output_files=tuple(item.output for item in results if item.status == "parsed"),
+            page_results=tuple(
+                {
+                    "url": item.source,
+                    "status": item.status,
+                    "records": item.endorsements if item.status == "parsed" else None,
+                }
+                for item in results
+            ),
         )

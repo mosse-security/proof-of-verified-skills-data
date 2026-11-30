@@ -67,6 +67,41 @@ class ArchiveStore:
                 if temporary_name and os.path.exists(temporary_name):
                     os.unlink(temporary_name)
 
+    def write_many(self, members: dict[str, bytes]) -> None:
+        """Atomically add or replace many members with one ZIP rewrite."""
+        normalized = {_member_name(name): content for name, content in members.items()}
+        if not normalized:
+            return
+        if self.location.suffix.casefold() != ".zip":
+            for member, content in normalized.items():
+                self.write(member, content)
+            return
+
+        with self._lock:
+            self.location.parent.mkdir(parents=True, exist_ok=True)
+            temporary_name: str | None = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    dir=self.location.parent,
+                    prefix=f".{self.location.name}.",
+                    suffix=".tmp",
+                    delete=False,
+                ) as temporary:
+                    temporary_name = temporary.name
+                with zipfile.ZipFile(temporary_name, "w", zipfile.ZIP_DEFLATED) as target:
+                    if self.location.is_file():
+                        with zipfile.ZipFile(self.location) as source:
+                            for info in source.infolist():
+                                if info.filename not in normalized:
+                                    target.writestr(info, source.read(info.filename))
+                    for member, content in normalized.items():
+                        target.writestr(member, content)
+                _replace_with_retry(temporary_name, self.location)
+                temporary_name = None
+            finally:
+                if temporary_name and os.path.exists(temporary_name):
+                    os.unlink(temporary_name)
+
 
 def _member_name(member: str) -> str:
     path = PurePosixPath(member)

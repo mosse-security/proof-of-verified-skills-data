@@ -67,6 +67,17 @@ predecessor events were workshops, not Security Symposium editions, so they
 are outside this source list. Legacy pages use different markup; their parser
 output must be inspected and validated by edition before publishing records.
 
+HITB source coverage is configured per conference edition/location in
+`data/assessors/hitb/hitb.json`. The source list currently spans the archived
+HITBSecConf editions from 2003 through 2024 and includes separate city editions
+where HITB held multiple events in a year. Several legacy pages use older
+speaker/session layouts: a page marked parsed with zero extracted records means
+the current parser did not extract records from its captured HTML; it does not
+mean the event had no talks. Review those editions before treating the source
+list as complete. The 2024 Abu Dhabi conference page was unreachable during the
+2026-11-30 capture (HTTP 503), so its count is unknown. Collection run details
+and per-page extraction counts are saved in `data/assessors/hitb/stats.json`.
+
 ## Optional enrichment
 
 External video collection is separate from page capture:
