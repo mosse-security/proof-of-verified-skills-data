@@ -181,7 +181,7 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
       </div>
     </div>
     <div class="evidence-list">
-      {endorsements.length ? endorsements.map((item, index) => <button type="button" class="evidence-row" data-open-id={`endorsement-${index}`} data-assessor={item.assessor || ''}>
+      {endorsements.length ? endorsements.map((item, index) => <button type="button" class="evidence-row" data-open-id={`endorsement-${index}`} data-assessor={item.assessor || ''} data-analytics-assessor={item['assessor-id'] || ''} data-analytics-record-type={item.type || 'unknown'} data-analytics-evidence={item['povs-taxonomy'].evidence} data-analytics-has-video={String(Boolean(youtubeEmbedFor(item)))}>
         <span class="row-main">
           <span class="row-title-line"><strong>{titleFor(item)}</strong>{criticalityFor(item) && <small class={`criticality criticality-${criticalityFor(item)?.split(' ')[0].toLowerCase()}`}>{criticalityFor(item)}</small>}</span>
           {cveTitleFor(item) && <small class="cve-title">{cveTitleFor(item)}</small>}
@@ -281,17 +281,17 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
       <button type="button" class="drawer-close" data-close-drawer aria-label="Close">×</button>
     </div>
     <div class="drawer-body">
-      {endorsements.map((item, index) => <article class="drawer-record" data-panel-id={`endorsement-${index}`} hidden>
+      {endorsements.map((item, index) => <article class="drawer-record" data-panel-id={`endorsement-${index}`} data-analytics-assessor={item['assessor-id'] || ''} data-analytics-record-type={item.type || 'unknown'} hidden>
         <div class="drawer-meta">
           {item.subtitle && <p class="drawer-subtitle"><span>{item.type === 'presentation' ? 'Conference' : item.type === 'vulnerability_discovery' ? 'Criticality' : 'Context'}</span>{item.subtitle}</p>}
           <p class="drawer-byline">Endorsed by <strong>{item.assessor || 'Assessor not specified'}</strong></p>
         </div>
-        {youtubeEmbedFor(item) && <section class="video-evidence" aria-label="Video evidence"><iframe src={youtubeEmbedFor(item)} data-video-src={youtubeEmbedFor(item)} title={`Video evidence for ${titleFor(item)}`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>}
+        {youtubeEmbedFor(item) && <section class="video-evidence" aria-label="Video evidence"><iframe data-video-src={youtubeEmbedFor(item)} title={`Video evidence for ${titleFor(item)}`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>}
         {descriptionFor(item) && descriptionFor(item) !== titleFor(item).trim() && <section class="record-description"><h3>{item.type === 'presentation' ? 'Abstract' : item.type === 'vulnerability_discovery' ? 'Details' : 'Description'}</h3><p>{descriptionFor(item)}</p></section>}
         <section class="plain-explainer"><div><h3>{bandLabels[item['povs-taxonomy'].evidence]}</h3><p>{item['povs-taxonomy'].explanation}</p></div></section>
         {(safeExternalUrl(item.url) || (item['evidence-links']?.length ?? 0) > 0) && <section class="drawer-section"><h4>Source records</h4><div class="external-links">
-          {safeExternalUrl(item.url) && <a href={safeExternalUrl(item.url)} target="_blank" rel="noopener noreferrer"><span>Source</span><strong>{item.url}</strong></a>}
-          {item['evidence-links']?.filter((link) => safeExternalUrl(link.url) !== safeExternalUrl(item.url)).map((link) => safeExternalUrl(link.url) && <a href={safeExternalUrl(link.url)} target="_blank" rel="noopener noreferrer"><span>Proof</span><strong>{link.title || link.url}</strong></a>)}
+          {safeExternalUrl(item.url) && <a href={safeExternalUrl(item.url)} data-analytics-evidence-link="source" target="_blank" rel="noopener noreferrer"><span>Source</span><strong>{item.url}</strong></a>}
+          {item['evidence-links']?.filter((link) => safeExternalUrl(link.url) !== safeExternalUrl(item.url)).map((link) => safeExternalUrl(link.url) && <a href={safeExternalUrl(link.url)} data-analytics-evidence-link="supporting_evidence" target="_blank" rel="noopener noreferrer"><span>Proof</span><strong>{link.title || link.url}</strong></a>)}
         </div></section>}
         <h3 class="facts-heading">Record details</h3>
         <dl class="facts">
@@ -309,6 +309,60 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
 </Base>
 
 <script>
+  type AnalyticsWindow = Window & {
+    dataLayer?: Array<Record<string, unknown>>;
+    YT?: {
+      Player: new (element: HTMLIFrameElement, options: { events: { onStateChange: (event: { data: number }) => void } }) => unknown;
+      PlayerState: { PLAYING: number; ENDED: number };
+    };
+    onYouTubeIframeAPIReady?: () => void;
+  };
+
+  const analyticsWindow = window as AnalyticsWindow;
+  function trackEvent(event: string, parameters: Record<string, string | number | boolean> = {}) {
+    analyticsWindow.dataLayer?.push({ event, ...parameters });
+  }
+
+  function loadYouTubeApi() {
+    const currentYouTube = analyticsWindow.YT;
+    if (currentYouTube?.Player) return Promise.resolve(currentYouTube);
+    return new Promise<NonNullable<AnalyticsWindow['YT']>>((resolve) => {
+      const previousReady = analyticsWindow.onYouTubeIframeAPIReady;
+      analyticsWindow.onYouTubeIframeAPIReady = () => {
+        previousReady?.();
+        if (analyticsWindow.YT) resolve(analyticsWindow.YT);
+      };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        document.head.append(script);
+      }
+    });
+  }
+
+  async function observeVideo(iframe: HTMLIFrameElement, record: HTMLElement) {
+    if (iframe.dataset.analyticsObserved) return;
+    iframe.dataset.analyticsObserved = 'true';
+    const youtube = await loadYouTubeApi();
+    if (!iframe.isConnected || !iframe.getAttribute('src')) {
+      delete iframe.dataset.analyticsObserved;
+      return;
+    }
+    new youtube.Player(iframe, {
+      events: {
+        onStateChange: (event) => {
+          const common = {
+            assessor_id: record.dataset.analyticsAssessor || 'unknown',
+            record_type: record.dataset.analyticsRecordType || 'unknown',
+          };
+          if (event.data === youtube.PlayerState.PLAYING) trackEvent('youtube_video_play', common);
+          if (event.data === youtube.PlayerState.ENDED) trackEvent('youtube_video_complete', common);
+        },
+      },
+    });
+  }
+
   const correctionDialog = document.querySelector('[data-correction-dialog]');
   const correctionMessage = document.querySelector('[data-correction-message]');
   const correctionStatus = document.querySelector('[data-correction-status]');
@@ -358,7 +412,10 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
 
   function closeDrawer() {
     document.querySelectorAll('.video-evidence iframe').forEach((element) => {
-      if (element instanceof HTMLIFrameElement) element.removeAttribute('src');
+      if (element instanceof HTMLIFrameElement) {
+        element.removeAttribute('src');
+        delete element.dataset.analyticsObserved;
+      }
     });
     drawer?.classList.remove('open');
     scrim?.classList.remove('open');
@@ -371,10 +428,20 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
     const id = row.getAttribute('data-open-id');
     const panel = id ? document.querySelector(`[data-panel-id="${id}"]`) : null;
     if (!panel || !drawer || !scrim) return;
+    trackEvent('endorsement_open', {
+      assessor_id: row.dataset.analyticsAssessor || 'unknown',
+      record_type: row.dataset.analyticsRecordType || 'unknown',
+      evidence_band: row.dataset.analyticsEvidence || 'unknown',
+      has_video: row.dataset.analyticsHasVideo === 'true',
+    });
     document.querySelectorAll('[data-panel-id]').forEach((item) => { item.hidden = item !== panel; });
     panel.querySelectorAll('.video-evidence iframe').forEach((element) => {
       if (element instanceof HTMLIFrameElement && !element.getAttribute('src') && element.dataset.videoSrc) {
-        element.src = element.dataset.videoSrc;
+        const videoUrl = new URL(element.dataset.videoSrc);
+        videoUrl.searchParams.set('enablejsapi', '1');
+        videoUrl.searchParams.set('origin', window.location.origin);
+        element.src = videoUrl.toString();
+        observeVideo(element, panel);
       }
     });
     if (title) title.textContent = row.querySelector('strong')?.textContent || 'Endorsement';
@@ -382,6 +449,18 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
     scrim.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
     document.body.classList.add('drawer-open');
+  }));
+  document.querySelectorAll('[data-analytics-evidence-link]').forEach((link) => link.addEventListener('click', () => {
+    const record = link.closest<HTMLElement>('.drawer-record');
+    const href = link instanceof HTMLAnchorElement ? link.href : '';
+    let linkHost = 'unknown';
+    try { linkHost = new URL(href).hostname.replace(/^www\./, '').toLowerCase(); } catch { /* Ignore malformed external URLs. */ }
+    trackEvent('evidence_link_click', {
+      assessor_id: record?.dataset.analyticsAssessor || 'unknown',
+      record_type: record?.dataset.analyticsRecordType || 'unknown',
+      link_type: link.getAttribute('data-analytics-evidence-link') || 'unknown',
+      link_host: linkHost,
+    });
   }));
   closeElements.forEach((element) => element.addEventListener('click', closeDrawer));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDrawer(); });
