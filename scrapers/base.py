@@ -63,6 +63,8 @@ class CollectionScraperResult:
     skipped: int = 0
     overwritten: int = 0
     output_files: tuple[Path, ...] = ()
+    page_results: tuple[dict, ...] = ()
+    error: str | None = None
 
 
 class BaseCollectionScraper(ABC):

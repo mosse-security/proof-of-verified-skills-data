@@ -14,7 +14,7 @@ see the linked guides for prerequisites, options, and full workflows. Use
 | `python -m scrapers.enrichment_cli` | Collects optional enrichment such as video links; see [enrichment and transcripts](enrichment-and-transcripts.md). |
 | `python -m scripts.backfill_endorsement_locations` | Checks endorsement locations; defaults to a dry run, and `--apply` writes changes. See [location status](endorsement-location-status.md). |
 | `python -m scripts.generate_page_source_links` | Rebuilds the derived `data/assessors/<id>/page-source-links.json` mappings used by the website's per-page endorsement counts. It reads archived pages and published records, does not fetch the network, and does not change endorsements. Run after changing those inputs. See [operations](operations.md#review-outputs). |
-| `python -m scripts.generate_page_parsers` | Legacy generator for standalone page-parser modules. It expects assessor JSON directly under `data/assessors/`, whereas the current metadata is in assessor subdirectories; check its assumptions before using it. See [scraper development](scraper-development.md). |
+| `python -m scripts.generate_page_parsers [assessor-id]` | Generates one standalone parser module per configured `links.processUrls` entry under `scrapers/assessors/<assessor-id>/`. Pass an assessor ID to limit generation; omit it to regenerate all supported assessors. See [scraper development](scraper-development.md). |
 | `python scripts/normalize_person_names.py` | Updates name casing in individual, contact, and assessor snapshot JSON files. |
 
 ## Public contact information

@@ -37,6 +37,9 @@ def _page_id(index: int, url: str) -> str:
 
 
 def _year(url: str) -> int:
+    usenix_year = re.search(r"usenixsecurity(\d{2})", url, re.IGNORECASE)
+    if usenix_year:
+        return 2000 + int(usenix_year.group(1))
     matches = re.findall(r"(?:19|20)\d{2}", url)
     return int(matches[-1]) if matches else 0
 
@@ -71,10 +74,16 @@ def _module_text(assessor_id: str, index: int, url: str) -> str:
     )
 
 
-def main() -> None:
+def main(only_assessor: str | None = None) -> None:
     generated: set[Path] = set()
-    for config_path in sorted(ASSESSORS.glob("*.json")):
-        assessor_id = config_path.stem
+    # Assessor metadata lives at data/assessors/<assessor-id>/<assessor-id>.json.
+    # Avoid rglob here: individual records and generated stats also contain JSON.
+    for config_path in sorted(ASSESSORS.glob("*/*.json")):
+        assessor_id = config_path.parent.name
+        if config_path.stem != assessor_id:
+            continue
+        if only_assessor and assessor_id != only_assessor:
+            continue
         if assessor_id not in PARSERS:
             continue
         document = json.loads(config_path.read_text(encoding="utf-8"))
@@ -89,4 +98,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("assessor", nargs="?", help="Generate modules for one assessor only")
+    main(parser.parse_args().assessor)

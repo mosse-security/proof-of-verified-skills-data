@@ -21,7 +21,8 @@ from ..schema import AssessorMetadata, build_endorsement_record
 class UsenixSecurityResult:
     source: str
     endorsements: int
-    output: Path
+    output: Path | None
+    error: str | None = None
 
 
 def _year(source_url: str) -> int:
@@ -55,7 +56,9 @@ def _authors(article: Tag) -> list[str]:
 
 def _clean_author(value: str) -> str:
     """Remove list-conjunctions that belong to the author separator."""
-    return re.sub(r"^and\s+", "", " ".join(value.split()), flags=re.IGNORECASE).strip(" ,;\n\t")
+    value = " ".join(value.split())
+    value = re.sub(r"^(?:speaker|presenter)\s*:\s*", "", value, flags=re.IGNORECASE)
+    return re.sub(r"^and\s+", "", value, flags=re.IGNORECASE).strip(" ,;\n\t")
 
 
 def _valid_author(value: str) -> bool:
@@ -63,7 +66,10 @@ def _valid_author(value: str) -> bool:
     lowered = value.casefold()
     return bool(
         value and len(value) < 120 and re.search(r"[A-Za-z]", value)
-        and not lowered.startswith(("originally presented", "proceedings", "abstract"))
+        and not lowered.startswith((
+            "originally presented", "proceedings", "abstract", "program chair",
+            "session chair", "chair:", "track chair",
+        ))
         and not value.endswith((".", ":"))
     )
 
@@ -72,7 +78,9 @@ def parse_usenix_security(html: bytes | str, source_url: str) -> list[tuple[str,
     soup = BeautifulSoup(html, "html.parser")
     year = _year(source_url)
     rows: list[tuple[str, str, str, str, int]] = []
-    for article in soup.select("article.node-paper"):
+    # USENIX renders these as div.node.node-paper, not semantic <article> tags.
+    # Keep the broader selector for annual pages that use either wrapper.
+    for article in soup.select(".node.node-paper, article.node-paper"):
         title_link = article.select_one("h2 a[href]")
         if not title_link:
             continue
@@ -109,34 +117,37 @@ class UsenixSecurityScraper:
     def run(self) -> list[UsenixSecurityResult]:
         results: list[UsenixSecurityResult] = []
         for source in self.sources:
-            member = urlsplit(source).path.strip("/")
-            body = self.archive.read(member)
-            if body is None:
-                body = self.fetch(Request(source)).body
-                self.archive.write(member, body)
             year = _year(source)
-            subtitle = _subtitle(year)
-            rows = parse_usenix_security(body, source)
-            records = []
-            names: dict[str, dict[str, object]] = {}
-            for title, name, description, url, row_year in rows:
-                records.append(build_endorsement_record(
-                    name=name, label=title, description=description,
-                    endorsement_type="presentation", assessor=self.assessor,
-                    subtitle=subtitle, url=url, year=row_year,
-                    domains=detect_domains(title, description),
-                    evidence_links=self.catalog.links_for(
-                        assessor_id=self.assessor.id, label=title, subtitle=subtitle),
-                ))
-                names[name] = {"name": name, "biography": "", "contact": []}
-            output = self.output_directory / f"usenix-security-{year}.json"
-            output.parent.mkdir(parents=True, exist_ok=True)
-            if self.overwrite or not output.exists():
-                output.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            self.profile_directory.mkdir(parents=True, exist_ok=True)
-            (self.profile_directory / output.name).write_text(
-                json.dumps(list(names.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            results.append(UsenixSecurityResult(source, len(records), output))
+            try:
+                member = urlsplit(source).path.strip("/")
+                body = self.archive.read(member)
+                if body is None:
+                    body = self.fetch(Request(source)).body
+                    self.archive.write(member, body)
+                subtitle = _subtitle(year)
+                rows = parse_usenix_security(body, source)
+                records = []
+                names: dict[str, dict[str, object]] = {}
+                for title, name, description, url, row_year in rows:
+                    records.append(build_endorsement_record(
+                        name=name, label=title, description=description,
+                        endorsement_type="presentation", assessor=self.assessor,
+                        subtitle=subtitle, url=url, year=row_year,
+                        domains=detect_domains(title, description),
+                        evidence_links=self.catalog.links_for(
+                            assessor_id=self.assessor.id, label=title, subtitle=subtitle),
+                    ))
+                    names[name] = {"name": name, "biography": "", "contact": []}
+                output = self.output_directory / f"usenix-security-{year}.json"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                if self.overwrite or not output.exists():
+                    output.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                self.profile_directory.mkdir(parents=True, exist_ok=True)
+                (self.profile_directory / output.name).write_text(
+                    json.dumps(list(names.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                results.append(UsenixSecurityResult(source, len(records), output))
+            except Exception as exc:
+                results.append(UsenixSecurityResult(source, 0, None, f"{type(exc).__name__}: {exc}"))
         return results
 
 

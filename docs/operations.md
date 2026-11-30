@@ -45,8 +45,9 @@ unclassified endorsements are shown separately. Subspecialties are not counted.
 
 Assessor detail pages list archive URLs from `links.processUrls` and count
 published individual records whose source URL matches each page, ignoring URL
-fragments. Links to individual talks may prevent a match, so these counts can
-be incomplete. Where needed, archived index-to-work links are stored in each
+fragments. When no published records match, the page shows the record count
+from the latest successful capture. Links to individual talks may prevent a
+published-record match, so these counts can be incomplete. Where needed, archived index-to-work links are stored in each
 assessor's `page-source-links.json`; regenerate them with `python -m scripts.generate_page_source_links`
 after updating the archives, source lists, or published records. Ambiguous links
 appearing on multiple configured pages are not attributed to either page.
@@ -58,6 +59,10 @@ the number of endorsements returned by each parser before validation. Older
 runs and collection scrapers do not provide per-page results, so their status
 is unknown; an unknown status does not imply that a page was never parsed.
 These results describe the last saved run, not the full capture history.
+
+USENIX Security's configured year-by-year technical-session pages currently
+cover 2012–2026. Earlier editions use legacy archive formats and are not
+included until their parser can extract and validate them reliably.
 
 ## Optional enrichment
 

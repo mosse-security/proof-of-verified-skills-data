@@ -52,6 +52,19 @@ export function listAssessorStats(): AssessorStats[] {
     for (const page of pages) for (const url of mappings[page.url] ?? []) {
       try { const parsed = new URL(url); parsed.hash = ''; if (!directUrls.has(parsed.href)) addSource(url, page); } catch { /* Ignore malformed source URLs. */ }
     }
+    if (metadata.id === 'usenix-security') {
+      const urlsByYear = new Map<string, string[]>();
+      for (const person of listProfiles()) for (const url of Object.keys(person.assessorQuality[metadata.id]?.sources ?? {})) {
+        try {
+          const year = new URL(url).pathname.match(/^\/conference\/usenixsecurity(\d{2})\/presentation\//i)?.[1];
+          if (year) { const urls = urlsByYear.get(year) ?? []; urls.push(url); urlsByYear.set(year, urls); }
+        } catch { /* Ignore malformed source URLs. */ }
+      }
+      for (const page of pages) {
+        const year = page.url.match(/\/conference\/usenixsecurity(\d{2})\/technical-sessions\/?$/i)?.[1];
+        if (year) for (const url of urlsByYear.get(year) ?? []) addSource(url, page);
+      }
+    }
     pageIndexes.set(metadata.id, pageIndex);
     assessors.set(metadata.id, { id: metadata.id, name: metadata.name, records: 0, people: 0, unknownDomain: 0, unknownLocation: 0, noWorkLink: 0, noYear: 0, years: {}, domains: {}, captureStatus: run.status || null, lastCapture: run['last-run'] || null, rejectedNames: countLines(join(dir, 'parsing-errors.txt')), reviewNames: countLines(join(dir, 'individuals-not-validated.txt')), sourceUrls, pages });
   }

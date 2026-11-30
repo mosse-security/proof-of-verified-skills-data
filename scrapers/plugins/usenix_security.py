@@ -20,5 +20,13 @@ class UsenixSecurityArchiveScraper(BaseCollectionScraper):
         ).run()
         return CollectionScraperResult(
             pages=len(results), endorsements=sum(r.endorsements for r in results),
-            created=len(results), output_files=tuple(r.output for r in results),
+            created=sum(r.error is None for r in results),
+            output_files=tuple(r.output for r in results if r.output is not None),
+            page_results=tuple({
+                "url": r.source,
+                "status": "failed" if r.error else "parsed",
+                "records": None if r.error else r.endorsements,
+                **({"error": r.error} if r.error else {}),
+            } for r in results),
+            error=("; ".join(f"{r.source}: {r.error}" for r in results if r.error) or None),
         )

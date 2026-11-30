@@ -303,6 +303,8 @@ class CollectionScraperRunner:
             report.endorsements = expected_records
             report.created = result.created
             report.skipped = result.skipped + removed
+            report.page_results = list(result.page_results)
+            report.error = result.error
             report.overwritten = result.overwritten
         except Exception as exc:
             report.error = f"{type(exc).__name__}: {exc}"
