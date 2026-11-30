@@ -1,6 +1,6 @@
 {
   "name": "Ting Chen",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-11-30T09:28:13Z",
   "biography": "",
   "contact": [],
   "tags": [
@@ -9,10 +9,10 @@
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 4,
-    "assessors": 3,
+    "endorsements": 7,
+    "assessors": 4,
     "with-evidence": 1,
-    "without-evidence": 3,
+    "without-evidence": 6,
     "by-domain": {
       "cloud-security": 0,
       "cyber-defense": 0,
@@ -23,8 +23,8 @@
       "open-source-intelligence": 0,
       "penetration-testing": 0,
       "red-teaming": 0,
-      "reverse-engineering": 0,
-      "vulnerability-research": 3,
+      "reverse-engineering": 1,
+      "vulnerability-research": 6,
       "identity-and-access-management": 0,
       "iot-security": 1,
       "operational-technology-security": 0,
@@ -34,6 +34,42 @@
     }
   },
   "endorsements": [
+    {
+      "name": "Ting Chen",
+      "label": "Malton: Towards On-Device Non-Invasive Mobile Malware Analysis for ART",
+      "description": "It’s an essential step to understand malware’s behaviors for developing effective solutions. Though a number of systems have been proposed to analyze Android malware, they have been limited by incomplete view of inspection on a single layer. What’s worse, various new techniques (e.g., packing, anti-emulator, etc.) employed by the latest malware samples further make these systems ineffective. In this paper, we propose Malton, a novel on-device non-invasive analysis platform for the new Android runtime (i.e., the ART runtime). As a dynamic analysis tool, Malton runs on real mobile devices and provides a comprehensive view of malware’s behaviors by conducting multi-layer monitoring and information flow tracking, as well as efficient path exploration. We have carefully evaluated Malton using real-world malware samples. The experimental results showed that Malton is more effective than existing tools, with the capability to analyze sophisticated malware samples and provide a comprehensive view of malicious behaviors of these samples.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '17",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/xue",
+      "evidence-links": [],
+      "year": 2017,
+      "domains": [
+        "reverse-engineering",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "reverse-engineering": [
+          "malware-analysis"
+        ],
+        "vulnerability-research": [
+          "mobile-platform-security"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
     {
       "name": "Ting Chen",
       "label": "CVE-2023-6132",
@@ -70,6 +106,70 @@
         "explanation": "The CVE endorsement credits this individual with a reviewed vulnerability finding."
       },
       "location": "Worldwide"
+    },
+    {
+      "name": "Ting Chen",
+      "label": "Bleem: Packet Sequence Oriented Fuzzing for Protocol Implementations",
+      "description": "Protocol implementations are essential components in network infrastructures. Flaws hidden in the implementations can easily render devices vulnerable to adversaries. Therefore, guaranteeing their correctness is important. However, commonly used vulnerability detection techniques, such as fuzz testing, face increasing challenges in testing these implementations due to ineffective feedback mechanisms and insufficient protocol state-space exploration techniques. This paper presents Bleem, a packet-sequence-oriented black-box fuzzer for vulnerability detection of protocol implementations. Instead of focusing on individual packet generation, Bleem generates packets on a sequence level. It provides an effective feedback mechanism by analyzing the system output sequence noninvasively, supports guided fuzzing by resorting to state-space tracking that encompasses all parties timely, and utilizes interactive trafﬁc information to generate protocol-logic-aware packet sequences. We evaluate Bleem on 15 widely-used implementations of well-known protocols (e.g., TLS and QUIC). Results show that, compared to the state-of-the-art protocol fuzzers such as Peach, Bleem achieves substantially higher branch coverage (up to 174.93% improvement) within 24 hours. Furthermore, Bleem exposed 15 security-critical vulnerabilities in prominent protocol implementations, with 10 CVEs assigned.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '23",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity23/presentation/luo-zhengxiong",
+      "evidence-links": [],
+      "year": 2023,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
+    {
+      "name": "Ting Chen",
+      "label": "Auspex: Unveiling Inconsistency Bugs of Transaction Fee Mechanism in Blockchain",
+      "description": "The transaction fee mechanism (TFM) in blockchain prevents resource abuse by charging users based on resource usage, but inconsistencies between charged fees and actual resource consumption, termed as TFM inconsistency bugs, introduce significant security and financial risks. In this paper, we present Auspex, the first tool that automatically detects TFM inconsistency bugs in Ethereum ecosystem by leveraging fuzzing technology. To efficiently trigger and identify TFM inconsistency bugs, Auspex introduces three novel technologies: (i) a chain-based test case generation strategy that enables Auspex to efficiently generate the test cases; (ii) a charging-guided fuzzing approach that guides Auspex to explore more code logic; and (iii) fee consistency property and resource consistency property, two general bug oracles for automatically detecting bugs. We evaluate Auspex on Ethereum and demonstrate its effectiveness by discovering 13 previously unknown TFM inconsistency bugs, and achieving 3.5 times more code branches than state-of-the-art tools. We further explore the financial and security impact of the bugs. On one hand, these bugs have caused losses exceeding millions of dollars for users on both Ethereum and BSC. On the other hand, the denial-of-service (DoS) attack exploiting these bugs can prolong transaction wait time by 4.5 times during the attack period.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '25",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity25/presentation/he-zheyuan",
+      "evidence-links": [],
+      "year": 2025,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
     },
     {
       "name": "Ting Chen",

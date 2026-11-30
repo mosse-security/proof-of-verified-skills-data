@@ -1,6 +1,6 @@
 {
   "name": "Andrea Mambretti",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-11-30T09:24:40Z",
   "biography": "",
   "contact": [],
   "tags": [
@@ -9,10 +9,10 @@
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 4,
+    "endorsements": 5,
     "assessors": 4,
     "with-evidence": 1,
-    "without-evidence": 3,
+    "without-evidence": 4,
     "by-domain": {
       "cloud-security": 0,
       "cyber-defense": 1,
@@ -24,7 +24,7 @@
       "penetration-testing": 0,
       "red-teaming": 0,
       "reverse-engineering": 0,
-      "vulnerability-research": 3,
+      "vulnerability-research": 4,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
@@ -103,6 +103,36 @@
     },
     {
       "name": "Andrea Mambretti",
+      "label": "GhostRace: Exploiting and Mitigating Speculative Race Conditions",
+      "description": "Race conditions arise when multiple threads attempt to access a shared resource without proper synchronization, often leading to vulnerabilities such as concurrent use-after-free. To mitigate their occurrence, operating systems rely on synchronization primitives such as mutexes, spinlocks, etc. In this paper, we present GhostRace, the first security analysis of these primitives on speculatively executed code paths. Our key finding is that all the common synchronization primitives can be microarchitecturally bypassed on speculative paths, turning all architecturally race-free critical regions into Speculative Race Conditions (SRCs) . To study the severity of SRCs, we focus on Speculative Concurrent Use-After-Free (SCUAF) and uncover 1,283 potentially exploitable gadgets in the Linux kernel. Moreover, we demonstrate that SCUAF information disclosure attacks against the kernel are not only practical, but that their reliability can closely match that of traditional Spectre attacks, with our proof of concept leaking kernel memory at 12 KB/s. Crucially, we develop a new technique to create an unbounded race window, accommodating an arbitrary number of SCUAF invocations required by an end-to-end attack in a single race window. To address the new attack surface, we also propose a generic SRC mitigation to harden all the affected synchronization primitives on Linux. Our mitigation requires minimal kernel changes and incurs only ≈5% geomean performance overhead on LMBench. \"There's security, and then there's just being ridiculous.\" – Linus Torvalds, on Speculative Race Conditions",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '24",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity24/presentation/ragab",
+      "evidence-links": [],
+      "year": 2024,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
+    {
+      "name": "Andrea Mambretti",
       "label": "Cross-Cache Attacks for the Linux Kernel via PCP Massaging",
       "description": "Claudio Migliorelli (IBM Research Europe - Zurich), Andrea Mambretti (IBM Research Europe - Zurich), Alessandro Sorniotti (IBM Research Europe - Zurich), Vittorio Zaccaria (Politecnico di Milano), Anil Kurmus (IBM Research Europe - Zurich)",
       "type": "paper",
@@ -142,6 +172,7 @@
       "assessor-rigor-level": "very_high",
       "reviewType": "double_blind",
       "subtitle": "USENIX Security '26",
+      "location": "United States",
       "url": "https://www.usenix.org/conference/usenixsecurity26/presentation/koschel",
       "evidence-links": [],
       "year": 2026,
@@ -163,8 +194,7 @@
         "competition": false,
         "verifiable": "unknown",
         "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
-      },
-      "location": "United States"
+      }
     }
   ]
 }

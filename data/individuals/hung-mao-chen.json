@@ -1,6 +1,6 @@
 {
   "name": "Hung-Mao Chen",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-11-30T09:25:09Z",
   "biography": "",
   "contact": [],
   "tags": [
@@ -8,13 +8,13 @@
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 1,
+    "endorsements": 2,
     "assessors": 1,
     "with-evidence": 0,
-    "without-evidence": 1,
+    "without-evidence": 2,
     "by-domain": {
       "cloud-security": 0,
-      "cyber-defense": 1,
+      "cyber-defense": 2,
       "devsecops": 0,
       "digital-forensics": 0,
       "grc": 0,
@@ -23,7 +23,7 @@
       "penetration-testing": 0,
       "red-teaming": 0,
       "reverse-engineering": 0,
-      "vulnerability-research": 1,
+      "vulnerability-research": 2,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
@@ -35,6 +35,38 @@
   "endorsements": [
     {
       "name": "Hung-Mao Chen",
+      "label": "TYPEPULSE: Detecting Type Confusion Bugs in Rust Programs",
+      "description": "Rust supports type conversions and safe Rust guarantees the security of these conversions through robust static type checking and strict ownership guidelines. However, there are instances where programmers need to use unsafe Rust for certain type conversions, especially those involving pointers. Consequently, these conversions may cause severe memory corruption problems. Despite extensive research on type confusion bugs in C/C++, studies on type confusion bugs in Rust are still lacking. Also, due to Rust's new features in the type system, existing solutions in C/C++ cannot be directly applied to Rust. In this paper, we develop a static analysis tool called TYPEPULSE to detect three main categories of type confusion bugs in Rust including misalignment, inconsistent layout, and mismatched scope. TYPEPULSE first performs a type conversion analysis to collect and determine trait bounds for type pairs. Moreover, it performs a pointer alias analysis to resolve the alias relationship of pointers. Following the integration of information into the property graph, it constructs type patterns and detects each type of bug in various conversion scenarios. We run TYPEPULSE on the top 3,000 Rust packages and uncover 71 new type confusion bugs, exceeding the total number of type confusion bugs reported in RUSTSEC over the past five years. We have received 32 confirmations from developers, along with one CVE ID and six RUSTSEC IDs.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '25",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity25/presentation/chen-hung-mao",
+      "evidence-links": [],
+      "year": 2025,
+      "domains": [
+        "cyber-defense",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "cyber-defense": [],
+        "vulnerability-research": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
+    {
+      "name": "Hung-Mao Chen",
       "label": "CULPA: Universal Detection of Memory-Safety Bugs in Unsafe Rust Through the Lens of Safety Requirements",
       "description": "Rust has emerged as a leading system programming language by providing strong compile-time guarantees for memory safety. However, these guarantees do not extend to unsafe Rust, where developers may bypass compiler checks and inadvertently introduce memory-safety vulnerabilities. Although prior static analyzers have made progress in detecting such bugs, existing approaches are often fragmented: they target specific coding patterns or bug classes without modeling the underlying causes of unsafety. In this paper, we present CULPA, a universal detector for memory-safety bugs in Rust programs. The key insight of CULPA is to detect the root cause of such bugs: the violation of safety requirements in unsafe Rust contexts. To do so, CULPA first transforms the safety requirements in the standard library documentation into machine-executable predicates. Then it constructs the distinct memory segments to comply with safety requirements. Finally, CULPA collects all safety-relevant safeguards to construct the Requirement Graph. Based on the requirement graph traversal, we can determine whether violations inside unsafe blocks can be triggered. CULPA covers existing bug classes addressed by four prior static analyzers and identifies additional memory-safety vulnerabilities beyond their scope. We evaluate CULPA on the top 1,000 Rust packages. CULPA uncovers 55 previously unknown (zero-day) memory-safety bugs, 29 of which have been confirmed by developers. Most of these vulnerabilities are missed by four state-of-the-art Rust static analyzers and one LLM-based tool. To date, we have received five RustSec IDs and one CVE ID.",
       "type": "paper",
@@ -44,6 +76,7 @@
       "assessor-rigor-level": "very_high",
       "reviewType": "double_blind",
       "subtitle": "USENIX Security '26",
+      "location": "United States",
       "url": "https://www.usenix.org/conference/usenixsecurity26/presentation/chen-hung-mao",
       "evidence-links": [],
       "year": 2026,
@@ -66,8 +99,7 @@
         "competition": false,
         "verifiable": "unknown",
         "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
-      },
-      "location": "United States"
+      }
     }
   ]
 }

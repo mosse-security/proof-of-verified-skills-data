@@ -1,6 +1,6 @@
 {
   "name": "Xinfeng Li",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-11-30T09:28:18Z",
   "biography": "",
   "contact": [],
   "tags": [
@@ -8,31 +8,127 @@
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 6,
+    "endorsements": 9,
     "assessors": 3,
     "with-evidence": 0,
-    "without-evidence": 6,
+    "without-evidence": 9,
     "by-domain": {
       "cloud-security": 0,
-      "cyber-defense": 1,
+      "cyber-defense": 3,
       "devsecops": 0,
       "digital-forensics": 0,
-      "grc": 0,
+      "grc": 1,
       "incident-response": 0,
       "open-source-intelligence": 0,
       "penetration-testing": 0,
       "red-teaming": 0,
       "reverse-engineering": 0,
-      "vulnerability-research": 2,
+      "vulnerability-research": 3,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
       "threat-hunting": 0,
       "cybercrime-and-fraud": 0,
-      "unknown": 3
+      "unknown": 4
     }
   },
   "endorsements": [
+    {
+      "name": "Xinfeng Li",
+      "label": "\"OK, Siri\" or \"Hey, Google\": Evaluating Voiceprint Distinctiveness via Content-based PROLE Score",
+      "description": "A voiceprint is the distinctive pattern of human voices that is spectrographically produced and has been widely used for authentication in the voice assistants. This paper investigates the impact of speech contents on the distinctiveness of voiceprint, and has obtained answers to three questions by studying 2457 speakers and 14,600,000 test samples: 1) What are the influential factors that determine the distinctiveness of voiceprints? 2) How to quantify the distinctiveness of voiceprints for given words, e.g., wake-up words in commercial voice assistants? 3) How to construct wake-up words whose voiceprints have high distinctiveness levels. To answer those questions, we break down voiceprint into phones, and experimentally obtain the correlation between the false recognition rates and the richness of the phone types, the order, the length, and the elements of the phones. Then, we define PROLE Score that can be easily calculated based on speech content yet can reflect the voice distinctiveness. Under the guidance of PROLE Score, we tested 30 wake-up words of 19 commercial voice assistant products, e.g., \"Hey, Siri'', \"OK, Google'' and \"Nihao, Xiaona'' in both English and Chinese. Finally, we provide recommendations for both users and manufacturers, on selecting secure voiceprint words.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '22",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity22/presentation/he-ruiwen",
+      "evidence-links": [],
+      "year": 2022,
+      "domains": [
+        "unknown"
+      ],
+      "subspecialties": {
+        "unknown": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
+    {
+      "name": "Xinfeng Li",
+      "label": "Learning Normality is Enough: A Software-based Mitigation against Inaudible Voice Attacks",
+      "description": "Inaudible voice attacks silently inject malicious voice commands into voice assistants to manipulate voice-controlled devices such as smart speakers. To alleviate such threats for both existing and future devices, this paper proposes NormDetect, a software-based mitigation that can be instantly applied to a wide range of devices without requiring any hardware modification. To overcome the challenge that the attack patterns vary between devices, we design a universal detection model that does not rely on audio features or samples derived from specific devices. Unlike existing studies’ supervised learning approach, we adopt unsupervised learning inspired by anomaly detection. Though the patterns of inaudible voice attacks are diverse, we find that benign audios share similar patterns in the time-frequency domain. Therefore, we can detect the attacks (the anomaly) by learning the patterns of benign audios (the normality). NormDetect maps spectrum features to a low-dimensional space, performs similarity queries, and replaces them with the standard feature embeddings for spectrum reconstruction. This results in a more significant reconstruction error for attacks than normality. Evaluation based on the 383,320 test samples we collected from 24 smart devices shows an average AUC of 99.48% and EER of 2.23%, suggesting the effectiveness of NormDetect in detecting inaudible voice attacks.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '23",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity23/presentation/li-xinfeng",
+      "evidence-links": [],
+      "year": 2023,
+      "domains": [
+        "cyber-defense"
+      ],
+      "subspecialties": {
+        "cyber-defense": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
+    {
+      "name": "Xinfeng Li",
+      "label": "Neural Invisibility Cloak: Concealing Adversary in Images via Compromised AI-driven Image Signal Processing",
+      "description": "Image Signal Processing (ISP) is crucial for image production in cameras, and recent AI-driven ISP algorithms (AISP) are increasingly used in cameras to produce enhanced images. However, their vulnerabilities are not well understood. This paper presents Neural Invisibility Cloak (NIC), which can trigger a compromised AISP to remove a person with an \"invisibility cloak\" from the image. Essentially NIC is a neural backdoor that none of the traditional ones can accomplish, as it requires replacing each pixel in the cloaked area with background information, yet the final image should be free of any suspicious elements in terms of both humans and AI algorithms. To address the challenges, we propose a data-poisoning method combined with a generative training strategy to embed malicious behaviors in the AISP models, thereby manipulating the output images and videos from cameras, without impairing AISP performance. Our validation in two mainstream AISP modules and four representative AISP tasks in real-world experiments shows the effectiveness of NIC on deceiving downstream image recognition algorithms and human observers. In particular, we show that NIC can remove the human from the images completely, as he walks across the camera views, wearing a real cloak, appearing invisible to the video surveillance system. Moreover, we extend NIC to a patch-based variant (NIP), which can be applied to more general scenarios. Finally, we discuss potential defenses against NIC-like attacks to safeguard AISP models.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '25",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity25/presentation/zhu-wenjun",
+      "evidence-links": [],
+      "year": 2025,
+      "domains": [
+        "cyber-defense",
+        "grc",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "cyber-defense": [],
+        "grc": [
+          "surveillance-and-tracking"
+        ],
+        "vulnerability-research": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
     {
       "name": "Xinfeng Li",
       "label": "Customization under Fire: Plugin Poisoning in Text-to-Image Ecosystem",
@@ -166,6 +262,7 @@
       "assessor-rigor-level": "very_high",
       "reviewType": "double_blind",
       "subtitle": "USENIX Security '26",
+      "location": "United States",
       "url": "https://www.usenix.org/conference/usenixsecurity26/presentation/lin-ziyu",
       "evidence-links": [],
       "year": 2026,
@@ -182,8 +279,7 @@
         "competition": false,
         "verifiable": "unknown",
         "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
-      },
-      "location": "United States"
+      }
     },
     {
       "name": "Xinfeng Li",
@@ -196,6 +292,7 @@
       "assessor-rigor-level": "very_high",
       "reviewType": "double_blind",
       "subtitle": "USENIX Security '26",
+      "location": "United States",
       "url": "https://www.usenix.org/conference/usenixsecurity26/presentation/zhao-shiqian",
       "evidence-links": [],
       "year": 2026,
@@ -212,8 +309,7 @@
         "competition": false,
         "verifiable": "unknown",
         "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
-      },
-      "location": "United States"
+      }
     }
   ]
 }

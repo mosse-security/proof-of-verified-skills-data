@@ -1,6 +1,6 @@
 {
   "name": "David J. Wu",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-11-30T09:24:57Z",
   "biography": "",
   "contact": [],
   "tags": [
@@ -8,12 +8,12 @@
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 1,
+    "endorsements": 3,
     "assessors": 1,
     "with-evidence": 0,
-    "without-evidence": 1,
+    "without-evidence": 3,
     "by-domain": {
-      "cloud-security": 0,
+      "cloud-security": 1,
       "cyber-defense": 0,
       "devsecops": 0,
       "digital-forensics": 0,
@@ -29,10 +29,70 @@
       "operational-technology-security": 0,
       "threat-hunting": 0,
       "cybercrime-and-fraud": 0,
-      "unknown": 1
+      "unknown": 2
     }
   },
   "endorsements": [
+    {
+      "name": "David J. Wu",
+      "label": "Authenticated private information retrieval",
+      "description": "This paper introduces protocols for authenticated private information retrieval. These schemes enable a client to fetch a record from a remote database server such that (a) the server does not learn which record the client reads, and (b) the client either obtains the \"authentic\" record or detects server misbehavior and safely aborts. Both properties are crucial for many applications. Standard private-information-retrieval schemes either do not ensure this form of output authenticity, or they require multiple database replicas with an honest majority. In contrast, we offer multi-server schemes that protect security as long as at least one server is honest. Moreover, if the client can obtain a short digest of the database out of band, then our schemes require only a single server. Performing an authenticated private PGP-public-key lookup on an OpenPGP key server's database of 3.5 million keys (3 GiB), using two non-colluding servers, takes under 1.2 core-seconds of computation, essentially matching the time taken by unauthenticated private information retrieval. Our authenticated single-server schemes are 30-100× more costly than state-of-the-art unauthenticated single-server schemes, though they achieve incomparably stronger integrity properties.",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '23",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity23/presentation/colombo",
+      "evidence-links": [],
+      "year": 2023,
+      "domains": [
+        "unknown"
+      ],
+      "subspecialties": {
+        "unknown": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
+    {
+      "name": "David J. Wu",
+      "label": "YPIR: High-Throughput Single-Server PIR with Silent Preprocessing",
+      "description": "We introduce YPIR, a single-server private information retrieval (PIR) protocol that achieves high throughput (up to 83% of the memory bandwidth of the machine) without any offline communication. For retrieving a 1-bit (or 1-byte) record from a 32 GB database, YPIR achieves 12.1 GB/s/core server throughput and requires 2.5 MB of total communication. On the same setup, the state-of-the-art SimplePIR protocol achieves a 12.5 GB/s/core server throughput, requires 1.5 MB total communication, but additionally requires downloading a 724 MB hint in an offline phase. YPIR leverages a new lightweight technique to remove the hint from high-throughput single-server PIR schemes with small overhead. We also show how to reduce the server preprocessing time in the SimplePIR family of protocols by a factor of 10–15×. By removing the need for offline communication, YPIR significantly reduces the server-side costs for private auditing of Certificate Transparency logs. Compared to the best previous PIR-based approach, YPIR reduces the server-side costs by a factor of 8×. Note that to reduce communication costs, the previous approach assumed that updates to the Certificate Transparency log servers occurred in weekly batches. Since there is no offline communication in YPIR, our approach allows clients to always audit the most recent Certificate Transparency logs (e.g., updating once a day). Supporting daily updates using the prior scheme would cost 48× more than YPIR (based on current AWS compute costs).",
+      "type": "paper",
+      "assessor": "USENIX Security Symposium",
+      "assessor-id": "usenix-security",
+      "assessor-category": "conference_academic",
+      "assessor-rigor-level": "very_high",
+      "reviewType": "double_blind",
+      "subtitle": "USENIX Security '24",
+      "location": "Unknown",
+      "url": "https://www.usenix.org/conference/usenixsecurity24/presentation/menon",
+      "evidence-links": [],
+      "year": 2024,
+      "domains": [
+        "cloud-security"
+      ],
+      "subspecialties": {
+        "cloud-security": []
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
+      }
+    },
     {
       "name": "David J. Wu",
       "label": "Heli: Heavy-Light Private Aggregation",
@@ -44,6 +104,7 @@
       "assessor-rigor-level": "very_high",
       "reviewType": "double_blind",
       "subtitle": "USENIX Security '26",
+      "location": "United States",
       "url": "https://www.usenix.org/conference/usenixsecurity26/presentation/lehmkuhl",
       "evidence-links": [],
       "year": 2026,
@@ -60,8 +121,7 @@
         "competition": false,
         "verifiable": "unknown",
         "explanation": "The proceedings credit this individual as an author of a peer-reviewed paper."
-      },
-      "location": "United States"
+      }
     }
   ]
 }

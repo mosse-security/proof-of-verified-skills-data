@@ -60,9 +60,12 @@ runs and collection scrapers do not provide per-page results, so their status
 is unknown; an unknown status does not imply that a page was never parsed.
 These results describe the last saved run, not the full capture history.
 
-USENIX Security's configured year-by-year technical-session pages currently
-cover 2012–2026. Earlier editions use legacy archive formats and are not
-included until their parser can extract and validate them reliably.
+USENIX Security's configured year-by-year program pages currently cover every
+available symposium edition from 1992–2026: 1992, 1993, 1995–1996, and
+1998–2026. There was no symposium edition in 1994 or 1997. The 1988 and 1990
+predecessor events were workshops, not Security Symposium editions, so they
+are outside this source list. Legacy pages use different markup; their parser
+output must be inspected and validated by edition before publishing records.
 
 ## Optional enrichment
 

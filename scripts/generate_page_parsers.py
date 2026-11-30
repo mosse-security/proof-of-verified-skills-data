@@ -37,9 +37,18 @@ def _page_id(index: int, url: str) -> str:
 
 
 def _year(url: str) -> int:
+    if re.search(r"/sec4(?:/|$)", urlsplit(url).path, re.IGNORECASE):
+        # USENIX's proceedings path uses the symposium number for 1993.
+        return 1993
     usenix_year = re.search(r"usenixsecurity(\d{2})", url, re.IGNORECASE)
     if usenix_year:
         return 2000 + int(usenix_year.group(1))
+    year = re.search(r"(?:sec|security)(\d{2,4})(?:/|\.|$)", url, re.IGNORECASE)
+    if year:
+        value = int(year.group(1))
+        if value >= 1000:
+            return value
+        return 1900 + value if value >= 90 else 2000 + value
     matches = re.findall(r"(?:19|20)\d{2}", url)
     return int(matches[-1]) if matches else 0
 
@@ -76,6 +85,7 @@ def _module_text(assessor_id: str, index: int, url: str) -> str:
 
 def main(only_assessor: str | None = None) -> None:
     generated: set[Path] = set()
+    processed_dirs: set[Path] = set()
     # Assessor metadata lives at data/assessors/<assessor-id>/<assessor-id>.json.
     # Avoid rglob here: individual records and generated stats also contain JSON.
     for config_path in sorted(ASSESSORS.glob("*/*.json")):
@@ -90,10 +100,15 @@ def main(only_assessor: str | None = None) -> None:
         urls = document.get("links", {}).get("processUrls", [])
         output_dir = SOURCE_DIR / assessor_id
         output_dir.mkdir(parents=True, exist_ok=True)
+        processed_dirs.add(output_dir)
         for index, url in enumerate(urls, 1):
             path = output_dir / f"{_page_id(index, url)}.py"
             path.write_text(_module_text(assessor_id, index, url), encoding="utf-8")
             generated.add(path)
+    for output_dir in processed_dirs:
+        for stale in output_dir.glob("page-*.py"):
+            if stale not in generated:
+                stale.unlink()
     print(f"generated {len(generated)} page parser modules")
 
 
