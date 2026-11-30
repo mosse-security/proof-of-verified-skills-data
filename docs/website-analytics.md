@@ -1,9 +1,10 @@
 # Website interaction analytics
 
-The website loads its Google Tag Manager container from
-`website/src/layouts/Base.astro`. Profile interactions push custom events to
-`window.dataLayer`; Google Analytics receives them when the GTM container has
-GA4 event tags configured for the event names below.
+The website bootstraps its Google Tag Manager container from
+`website/src/layouts/Base.astro`, including the required `gtm.js` startup event.
+Profile interactions push custom events to `window.dataLayer`; Google Analytics
+receives them only when the GTM container has GA4 event tags configured for the
+event names below.
 
 | Event | Trigger | Parameters |
 | --- | --- | --- |
@@ -20,6 +21,8 @@ the API script is loaded only when a visitor opens a record containing a video.
 To report these in GA4, create a GTM Custom Event trigger for each event name
 and connect it to a GA4 Event tag. Register parameters such as `assessor_id`,
 `record_type`, and `link_type` as event-scoped custom dimensions in GA4 if they
-should be available in standard reports. A `dataLayer` event appearing in the
-browser does not by itself confirm that the GTM container is forwarding it to
-the intended GA4 property.
+should be available in standard reports. First confirm event receipt in GA4's
+Realtime or DebugView reports. The “Key events” report remains empty until the
+events are marked as key events in GA4; it is not the general event activity
+report. A `dataLayer` event appearing in the browser does not by itself confirm
+that the GTM container is forwarding it to the intended GA4 property.
