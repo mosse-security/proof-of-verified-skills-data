@@ -5,6 +5,7 @@ const { title, description = 'Explore public records of cybersecurity work, the 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(sitePath(socialImage), Astro.site).toString();
 const buildTimestamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+const googleAnalyticsMeasurementId = 'G-7V30S7M4NZ';
 ---
 <!doctype html>
 <html lang="en">
@@ -29,6 +30,13 @@ const buildTimestamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={socialImageAlt} />
     <title>{title}</title>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-7V30S7M4NZ', { send_page_view: false });
+    </script>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsMeasurementId}`}></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });

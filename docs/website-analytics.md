@@ -1,10 +1,10 @@
 # Website interaction analytics
 
-The website bootstraps its Google Tag Manager container from
-`website/src/layouts/Base.astro`, including the required `gtm.js` startup event.
-Profile interactions push custom events to `window.dataLayer`; Google Analytics
-receives them only when the GTM container has GA4 event tags configured for the
-event names below.
+The website uses GA4 measurement ID `G-7V30S7M4NZ` from
+`website/src/layouts/Base.astro` to send profile interaction events directly
+through `gtag.js`. Automatic page views are disabled for this direct tag because
+the existing Google Tag Manager container already sends page views. No GTM
+Custom Event triggers are needed for the interaction events below.
 
 | Event | Trigger | Parameters |
 | --- | --- | --- |
@@ -18,11 +18,9 @@ and full destination URL. `link_host` contains only the destination hostname.
 YouTube play and completion events are observed through the YouTube IFrame API;
 the API script is loaded only when a visitor opens a record containing a video.
 
-To report these in GA4, create a GTM Custom Event trigger for each event name
-and connect it to a GA4 Event tag. Register parameters such as `assessor_id`,
+Confirm event receipt in GA4's Realtime or DebugView reports, or in the Events
+report after processing. Register parameters such as `assessor_id`,
 `record_type`, and `link_type` as event-scoped custom dimensions in GA4 if they
-should be available in standard reports. First confirm event receipt in GA4's
-Realtime or DebugView reports. The “Key events” report remains empty until the
-events are marked as key events in GA4; it is not the general event activity
-report. A `dataLayer` event appearing in the browser does not by itself confirm
-that the GTM container is forwarding it to the intended GA4 property.
+should be available in standard reports. The “Key events” report remains empty
+until the events are marked as key events in GA4; it is not the general event
+activity report.

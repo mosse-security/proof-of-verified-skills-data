@@ -311,6 +311,7 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
 <script>
   type AnalyticsWindow = Window & {
     dataLayer?: Array<Record<string, unknown>>;
+    gtag?: (...arguments_: unknown[]) => void;
     YT?: {
       Player: new (element: HTMLIFrameElement, options: { events: { onStateChange: (event: { data: number }) => void } }) => unknown;
       PlayerState: { PLAYING: number; ENDED: number };
@@ -320,7 +321,7 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
 
   const analyticsWindow = window as AnalyticsWindow;
   function trackEvent(event: string, parameters: Record<string, string | number | boolean> = {}) {
-    analyticsWindow.dataLayer?.push({ event, ...parameters });
+    analyticsWindow.gtag?.('event', event, parameters);
   }
 
   function loadYouTubeApi() {
