@@ -12,8 +12,11 @@ repository as loose files. Only one year should normally be checked out at a
 time with sparse checkout. The current working year is disposable; durable
 processed output is stored under `data/archives/cve/`.
 
-The project currently processes years 1999 through 2025. 2026 is deliberately
-excluded until it is explicitly requested.
+The project processes years 1999 through 2026. The current year remains in
+temporary staging rather than being archived, so it can be refreshed as CVE
+records are added or updated. A rerun uses the source commit and whitelist
+signature in its ledger; when either changes, that year's output is rebuilt
+from the source and replaces the prior archive when archived.
 
 ## Name decisions
 
@@ -45,7 +48,12 @@ Each accepted match becomes an endorsement with:
 - `endorsement-type`: `vulnerability_discovery`
 - `year`: the CVE year
 - `evidence-links`: the CVE record URL
-- all four POV values set to true under the MITRE assessor policy
+- `trusted`: `true`, because MITRE publishes credited findings through its
+  globally trusted CVE catalogue
+- `production`: set only when the CVE description indicates affected released
+  software
+- `competition`: `false`
+- `verifiable`: set by the evidence-link policy; otherwise `unknown`
 
 The existing schema is used; no CVE-specific fields are introduced.
 

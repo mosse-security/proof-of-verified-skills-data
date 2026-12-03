@@ -1,21 +1,22 @@
 {
   "name": "Alex Matrosov",
-  "last-updated": "2026-11-27T21:20:11.332544Z",
+  "last-updated": "2026-12-03T23:04:00Z",
   "biography": "",
   "contact": [],
   "tags": [
+    "critical-cve-discovery",
     "cve-researcher",
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 7,
-    "assessors": 5,
-    "with-evidence": 6,
+    "endorsements": 11,
+    "assessors": 6,
+    "with-evidence": 10,
     "without-evidence": 1,
     "by-domain": {
       "cloud-security": 0,
       "cyber-defense": 1,
-      "devsecops": 0,
+      "devsecops": 1,
       "digital-forensics": 0,
       "grc": 0,
       "incident-response": 0,
@@ -23,7 +24,7 @@
       "penetration-testing": 0,
       "red-teaming": 0,
       "reverse-engineering": 1,
-      "vulnerability-research": 4,
+      "vulnerability-research": 8,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
@@ -162,13 +163,49 @@
       },
       "povs-taxonomy": {
         "evidence": "independently-reviewed",
-        "trusted": "unknown",
+        "trusted": true,
         "production": "unknown",
         "competition": false,
         "verifiable": "unknown",
-        "explanation": "The CVE endorsement credits this individual with a reviewed vulnerability finding."
+        "explanation": "MITRE publishes credited vulnerability findings through its globally trusted CVE catalogue."
+      }
+    },
+    {
+      "name": "Alex Matrosov",
+      "label": "KEYNOTE 1: Hardware Security is Hard: How Hardware Boundaries Define Platform Security",
+      "description": "In most cases hardware vendor separate threat model and security boundaries for each hardware component present on the platform but in reality, it misses a lot of details which is directly reflected on platform security. This talk will look through the prism security problems and vulnerabilities created over those architecture design mistakes. Nowadays it’s difficult to find any hardware vendor who develops all the components present in their platform. The big piece of it outsourced to OEM’s includes firmware too. That creates additional complexity and limits hardware vendor control under the platform. That creates not only supply chain security risks but also produce security gaps in the threat modeling process by design.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2020",
+      "location": "Unknown",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2020sin/sessions/keynote-1-hardware-security-is-hard-how-hardware-boundaries-define-platform-security/",
+      "evidence-links": [
+        {
+          "title": "#HITBLockdown002 - KEYNOTE 1 - How Hardware Boundaries Define Platform Security - Alex Matrosov",
+          "url": "https://www.youtube.com/watch?v=0kjah8vokb4"
+        }
+      ],
+      "year": 2020,
+      "domains": [
+        "devsecops",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "devsecops": [],
+        "vulnerability-research": []
       },
-      "location": "Worldwide"
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
     },
     {
       "name": "Alex Matrosov",
@@ -279,6 +316,117 @@
         "explanation": "The cited recording makes the conference presentation available for review."
       },
       "location": "Germany"
+    },
+    {
+      "name": "Alex Matrosov",
+      "label": "CVE-2026-11835",
+      "description": "Time-of-check time-of-use (TOCTOU) vulnerability combined with missing input validation in Caliptra Core ROM (UpdateResetFlow::run()) in subsystem mode allows a compromised local attacker to silently bypass secure boot by supplying an AXI staging address that is not validated against the strap-configured SS_EXTERNAL_STAGING_AREA_BASE_ADDR, enabling firmware to be modified between verification and loading into ICCM. Attestation continues to report the originally verified image digest, masking the compromise. Exploitation requires a compromised MCU firmware with AXI manager access to unprotected SRAM reachable by Caliptra.\n\nThis issue affects Core ROM: 2.1.0 through 2.1.1.",
+      "type": "vulnerability_discovery",
+      "assessor": "MITRE CVE Program",
+      "assessor-id": "mitre",
+      "assessor-category": "vulnerability_database",
+      "assessor-rigor-level": "high",
+      "reviewType": "committee_review",
+      "subtitle": "CVE · Severity: MEDIUM (CVSS 4.0, 5.6)",
+      "location": "Worldwide",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-11835",
+      "evidence-links": [
+        {
+          "title": "CVE record",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-11835"
+        }
+      ],
+      "year": 2026,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "cve-analysis-and-vulnerability-disclosure"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": true,
+        "production": true,
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "MITRE publishes credited vulnerability findings through its globally trusted CVE catalogue."
+      }
+    },
+    {
+      "name": "Alex Matrosov",
+      "label": "CVE-2026-11836",
+      "description": "Insufficient verification of data authenticity in Caliptra Core ROM and Core Firmware (validate_debug_unlock_token()) in subsystem mode allows an attacker with access to the integrator's debug unlock signing service to unlock production debug on an unintended device by presenting a valid token issued for a different device sharing the same debug unlock key hash. The 384-bit challenge nonce continues to prevent replay of previously issued tokens. Practical impact is limited to loss of per-device scope enforcement within a set of devices that share the same unlock authority by design; it does not enable debug unlock on devices outside that set.\n\nThis issue affects Core ROM: 2.0.0 through 2.0.2, 2.1.0 through 2.1.1; Core Firmware: 2.0.0 through 2.0.1, 2.1.0.",
+      "type": "vulnerability_discovery",
+      "assessor": "MITRE CVE Program",
+      "assessor-id": "mitre",
+      "assessor-category": "vulnerability_database",
+      "assessor-rigor-level": "high",
+      "reviewType": "committee_review",
+      "subtitle": "CVE · Severity: LOW (CVSS 4.0, 1.8)",
+      "location": "Worldwide",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-11836",
+      "evidence-links": [
+        {
+          "title": "CVE record",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-11836"
+        }
+      ],
+      "year": 2026,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "cve-analysis-and-vulnerability-disclosure"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": true,
+        "production": true,
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "MITRE publishes credited vulnerability findings through its globally trusted CVE catalogue."
+      }
+    },
+    {
+      "name": "Alex Matrosov",
+      "label": "CVE-2026-97631",
+      "description": "EDK2 contains a vulnerability in BIOS where a user may cause “Out-of-bounds\nWrite”, Classic\nBuffer Overflow, and “Incorrect Calculation of Buffer Size” by remote access. Successful exploitation of this vulnerability\ncan lead to arbitrary\ncode execution. It could also impact\nConfidentiality,\nIntegrity,\nand Availability.",
+      "type": "vulnerability_discovery",
+      "assessor": "MITRE CVE Program",
+      "assessor-id": "mitre",
+      "assessor-category": "vulnerability_database",
+      "assessor-rigor-level": "high",
+      "reviewType": "committee_review",
+      "subtitle": "CVE · Severity: CRITICAL (CVSS 4.0, 9.5)",
+      "location": "Worldwide",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-97631",
+      "evidence-links": [
+        {
+          "title": "CVE record",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-97631"
+        }
+      ],
+      "year": 2026,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "cve-analysis-and-vulnerability-disclosure"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": true,
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "MITRE publishes credited vulnerability findings through its globally trusted CVE catalogue."
+      }
     }
   ]
 }

@@ -1,19 +1,19 @@
 {
   "name": "Antonio Cocomazzi",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-12-03T21:26:36Z",
   "biography": "",
   "contact": [],
   "tags": [
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 1,
-    "assessors": 1,
-    "with-evidence": 1,
-    "without-evidence": 0,
+    "endorsements": 3,
+    "assessors": 2,
+    "with-evidence": 2,
+    "without-evidence": 1,
     "by-domain": {
       "cloud-security": 0,
-      "cyber-defense": 0,
+      "cyber-defense": 1,
       "devsecops": 0,
       "digital-forensics": 0,
       "grc": 0,
@@ -22,7 +22,7 @@
       "penetration-testing": 0,
       "red-teaming": 0,
       "reverse-engineering": 0,
-      "vulnerability-research": 0,
+      "vulnerability-research": 2,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
@@ -32,6 +32,76 @@
     }
   },
   "endorsements": [
+    {
+      "name": "Antonio Cocomazzi",
+      "label": "Windows Privilege Escalations: Still Abusing Local Service Accounts to Get SYSTEM Privileges",
+      "description": "Even if some techniques in order to exploit the reflection, such as the Rotten/JuicyPotato exploit, have been addressed in latest Windows versions, we will show how is still possible, if some preconditions are met, to escalate privileges to SYSTEM, starting from a service account. This is a story of how an old exploit, after some dead ends and epic fails (which will be detailed), lead us to a new vulnerability! In the final part of the presentation we will also suggest some mitigations on this attack vector (classified as Won’t fix by MS) and more some mitigations on generic windows service accounts too. Windows services are particular processes that run in a separate Session and without user interaction. For security reasons, many of these services run under dedicated and less privileged accounts (WSH). But those accounts usually holds impersonation privileges that can be also abused under certain conditions, for instance the well known DCOM/NTLM reflection.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2020",
+      "location": "Unknown",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2020ams/sessions/windows-privilege-escalations-still-abusing-local-service-accounts-to-get-system-privileges/",
+      "evidence-links": [],
+      "year": 2020,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": []
+      },
+      "povs-taxonomy": {
+        "evidence": "indirect",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The conference listing credits the individual with a place on the programme."
+      }
+    },
+    {
+      "name": "Antonio Cocomazzi",
+      "label": "The Rise of Potatoes: Privilege Escalation in Windows Services",
+      "description": "Even if NTLM relaying is a quite old technique but always current, we recently discovered a new attack vector based on our previous researches discussed in this talk which led to privilege escalations when combined with relaying, the RemotePotato0. We will describe all the recent techniques, showing how it is still possible to escalate privileges from SERVICE to SYSTEM in multiple ways. Those techniques require SeImpersonatePrivilege which is considered a God privilege by MS. The impersonation privilege is assigned by default to any service account and that opens a hole that could be abused by the attackers in order to escalate privileges. MS does not consider this boundary (going from SERVICE with SeImpersonate to SYSTEM ) as a security boundary but just a safety boundary. For this reason, those vulnerabilities are classified as “won’t fix” by MS. WSH (Windows Service Hardening) is a feature enabled since Windows Vista with the goal of hardening services. These “isolation” techniques are often not applied and, in some cases, can be abused too. As an example, the famous Rotten/JuicyPotato exploit uses the DCOM/NTLM reflection vulnerability. This scenario is quite common when attacking web applications hosted on Windows servers. When a web server is compromised (through code execution or arbitrary file write) it is possible to run commands on behalf of the web server that is running as a service. MSSQL servers are another example of services that could be compromised by a malicious attacker. In Windows there are many ways to reach this goal. The first part of the talk will be focused on showing all the recent techniques used to do privilege escalation starting from a service account. The second part is dedicated to a new 0day in NTLM relay attack which we reported to MSRC and will be fixed in April, 13th. Privilege escalation is a required step for an attacker in order to get full control of a system starting from a lower privileged access.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2021",
+      "location": "Unknown",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2021ams/sessions/the-rise-of-potatoes-privilege-escalation-in-windows-services/",
+      "evidence-links": [
+        {
+          "title": "#HITB2021AMS D2T1 - The Rise Of Potatoes: Priv. Esc. In Windows Services - A. Pierini & A. Cocomazzi",
+          "url": "https://www.youtube.com/watch?v=nyWY8-C--HE"
+        }
+      ],
+      "year": 2021,
+      "domains": [
+        "cyber-defense",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "cyber-defense": [],
+        "vulnerability-research": [
+          "zero-day-and-0-day-research",
+          "exploit-mitigation-and-hardening"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
+    },
     {
       "name": "Antonio Cocomazzi",
       "label": "Ransomware Encryption Internals: A Behavioral Characterization",

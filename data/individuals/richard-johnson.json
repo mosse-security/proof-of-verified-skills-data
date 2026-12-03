@@ -1,16 +1,16 @@
 {
   "name": "Richard Johnson",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-12-03T21:28:25Z",
   "biography": "",
   "contact": [],
   "tags": [
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 4,
-    "assessors": 3,
-    "with-evidence": 0,
-    "without-evidence": 4,
+    "endorsements": 9,
+    "assessors": 4,
+    "with-evidence": 2,
+    "without-evidence": 7,
     "by-domain": {
       "cloud-security": 0,
       "cyber-defense": 1,
@@ -21,8 +21,8 @@
       "open-source-intelligence": 0,
       "penetration-testing": 0,
       "red-teaming": 0,
-      "reverse-engineering": 1,
-      "vulnerability-research": 3,
+      "reverse-engineering": 3,
+      "vulnerability-research": 8,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
@@ -66,6 +66,76 @@
     },
     {
       "name": "Richard Johnson",
+      "label": "Fuzzing and Patch Analysis: SAGEly Advice",
+      "description": "This talk will include a short review of the topics covered last year including: taint propagation design considerations, graph slicing algorithms, and an overview of symbolic execution. Once the audience has been exposed to a quick primer of the relevant concepts, we will move on to challenges that remain when determining root cause from differential analysis of patches. This segment will include discussion of a set of internally developed heuristics as well as application of symbolic execution for equivalency testing of patch sets. This will lead into our final topic, the design and implementation of our internal SAGE prototype. We have found bugs and proven the concept to work, and we will discuss the real-world difficulties in tackling the challenge of replicating one of the most advanced approaches towards vulnerability discovery . Last year, in “Taint Nobody Got Time for Crash Analysis”, we presented implementations of analyses performed on taint traces that included a tool to help determine input leading to a crash and an exploitability evaluation tool based on symbolic execution. This year we will expand on these topics with a study of our efforts towards improving the effectiveness of binary differential analysis (bindiff) and replicating Microsoft Research’s work on the “Scalable, Automated, Guided Execution” (SAGE) fuzzer.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2014",
+      "location": "Malaysia",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2014kul/sessions/fuzzing-and-patch-analysis-sagely-advice/",
+      "evidence-links": [],
+      "year": 2014,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "vulnerability-discovery",
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "indirect",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The conference listing credits the individual with a place on the programme."
+      }
+    },
+    {
+      "name": "Richard Johnson",
+      "label": "Go Speed Tracer: Guided Fuzzing",
+      "description": "– Opensource Windows Driver enabling Intel “Processor Trace” – DBI based tracing engine for Windows/Linux/OSX binaries – American Fuzzy Lop with full support for Windows binary targets Novel contributions in this talk include: The past few years have seen a leap in fuzzing technology. The original paradigm established a decade ago resulted in two widely deployed approaches to fuzzing: sample based mutation and model based generation. Thanks to ever-increasing computational performance and better engineering, newer guided fuzzing approaches have proven to be supremely effective with a low cost of deployment. This talk will explore a few different approaches to guided fuzzing through dynamic analysis including code coverage analysis, constraint solving, and sampling/profiling based feedback mechanisms.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2016",
+      "location": "Netherlands",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2016ams/sessions/go-speed-tracer-guided-fuzzing/",
+      "evidence-links": [
+        {
+          "title": "#HITB2016AMS D2T2 - Go Speed Tracer   Guided Fuzzing - Richard Johnson",
+          "url": "https://www.youtube.com/watch?v=MPv8LcUoGVE"
+        }
+      ],
+      "year": 2016,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
+    },
+    {
+      "name": "Richard Johnson",
       "label": "Evolutionary Kernel Fuzzing",
       "description": "The modern model of vulnerability mitigation includes robust sandboxing and usermode privilege separation to contain inevitable flaws in the design and implementation of software. As adoption of containment technology spreads to browsers and other software, we see the value of exploits continue to rise as multiple vulnerabilities must be chained together with extreme levels of binary artistry to achieve full system control. As such, there has recently been a high demand to identify kernel vulnerabilities that can bypass sandboxes and process isolation to successfully achieve full system compromise. With this heightened demand, the past few years has seen a massive first wave of kernel vulnerability discovery in the graphics layer of the Windows kernel and the peripheral drivers of the Linux kernel. This first wave has proven successful even though the methods utilized tend to be using more rudimentary techniques of dumb mutational fuzzing or manual code review. This is a good indicator that it is time for investment in more advanced techniques that can be applied to kernel vulnerability research such as evolutionary fuzzing guided by code coverage. This lecture will discuss methods for applying evolutionary coverage guided fuzzing to kernel system calls, IOCTLS, and other low level interfaces. First, to understand what makes an effective guided kernel fuzzer, we will discuss the tools available for open source drivers and kernels such as trinity and syzkaller which have found hundreds of vulnerabilities in the Linux kernel. Next we will look at using system emulators like QEMU for instrumenting kernel interfaces with code coverage to gain an understanding of the performance and limitations of this approach. Finally we will leverage our own custom driver to enable hardware branch tracing with Intel Processor Trace as a new method for evolutionary fuzzing against unmodified kernel binaries on Linux and Windows. The driver enabling this approach on Windows is authored by the presenter and available to the security community as opensource. This will be the first public lecture showing how to use highly performant modern hardware tracing engines to enable closed source kernel vulnerability research using coverage guided fuzzing.",
       "type": "presentation",
@@ -97,6 +167,113 @@
         "explanation": "The conference listing credits the individual with a place on the programme."
       },
       "location": "United States"
+    },
+    {
+      "name": "Richard Johnson",
+      "label": "Harnessing Intel Processor Trace on Windows for Vulnerability Discovery",
+      "description": "New to this version of the talk is full support for kernel tracing, multi-core support, using Windows ETW for hooking thread context switching and module loads/unloads, an IDA plugin for visualization, and a JIT disassembly engine with cache for the winafl intelpt trace parsing This year we have added the Intel PT tracing mode as an engine for targeting Windows binaries in the widely used evolutionary fuzzer, American Fuzzy Lop. This fuzzer is capable of using random mutation fuzzing with a code coverage feedback loop to explore new areas. Using our new Intel PT driver for Windows, we provide the fastest hardware supported engine for targeting binaries with evolutionary fuzzing. In addition we have added new functionality to AFL for guided fuzzing, which allows users to specify targeted areas on a program control flow graph that are of interest. This can be combined with static analysis results or known-vulnerable locations to help automate the creation of trigger inputs to reproduce a vulnerability without the limits of symbolic execution. To keep performance as the highest priority, we have also created new methods for efficiently encoding weighted graphs into an efficiently comparable bytemap. This year we designed and developed the first opensource Intel PT driver for the Microsoft Windows operating system. We will discuss the architecture of the driver and the large number of low level programming hurdles we had to overcome throughout the development of the driver to program the PMU, including registering Performance Montering Interrupts (PMI), locating the Local Vector Table (LVT) Performance Monitor timer register, bypassing the TLB and cache through managing physical memory, and more. We will demonstrate the usage of Intel PT in Windows environments for diagnostic and debugging purposes, demonstrate an IDA plugin that can render coverage and loop information against user and kernel targets, and then discuss how we’ve harnessed this branch tracing engine for guided fuzzing. This talk will explore Intel Processor Trace, the new hardware branch tracing feature included in Intel Skylake processors. We will explain the design of Intel Processor trace and detail how the current generation implementation works including the various filtering modes and output configurations.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2017",
+      "location": "Netherlands",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2017ams/sessions/harnessing-intel-processor-trace-on-windows-for-vulnerability-discovery/",
+      "evidence-links": [
+        {
+          "title": "#HITB2017AMS D1T1 - Harnessing Intel Processor Trace On Windows For Vuln Discovery - Richard Johnson",
+          "url": "https://www.youtube.com/watch?v=r8lzui24Cdw"
+        }
+      ],
+      "year": 2017,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "vulnerability-discovery",
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
+    },
+    {
+      "name": "Richard Johnson",
+      "label": "3-DAY TRAINING 1: Vulnerability Discovery and Triage Automation Training",
+      "description": "Exercises: debugging with taint slicing and symbolic execution Forward symbolic execution for exploitability analysis Exercises: concolic, browser, and interpreter fuzzing Fuzzing kernels and other architectures with QEMU Root cause identification for memory corruption bug classes Exercises: evolutionary fuzzing binary and source targets Modifying targets for optimal evolutionary fuzzing Creating protocol and file format grammars Triggering vulnerabilities through fuzzing Best practices for generational and mutational fuzzing Attack surface analysis for blackbox vulnerability research Exercises: code coverage, taint analysis, and property checks Introduction to dynamic taint analysis with BAP Code coverage with PIN, DynamoRIO, and DynInst Effectively instrument Linux and Windows with binary translation Dynamic memory analysis for blackbox bug hunting Exercises: writing clang analyzer plugins Introduction to writing clang-analyzer plugins Introduction to using dataflow analysis for bug detection Introduction to advanced pattern matching and AST search Programmatic analysis of C/C++ source code Understand capabilities and applications of program analysis Analyze properties of memory corruption vulnerabilities Strategies for automating vulnerability discovery This class is meant for professional developers or security researchers looking to add an automation component to their software security analysis. Students wanting to learn a programmatic and tool driven approach to analyzing software vulnerabilities and crash triage will benefit from this course. This class will focus on x86/x64 architecture and target Windows and Linux environments, however some discussion regarding applications to ARM and mobile platforms will also be included and all of the concepts if not the direct tools will be useful in other environments. We approach crash analysis through the lens of scriptable debuggers and program analysis. We will once again look at properties of how memory corruption manifests in a crashing condition. We will apply tools like reverse debugging and memory debugging scripts to assist in interactively diagnosing root cause of crashes. Then we will leverage the power of dynamic taint tracking and graph slicing to help isolate the path of user controlled input in the program and identify the exact input bytes influencing a crash. Lastly, we will look at possible ways to aid in determining severity of a vulnerability. Next take a deep dive into fuzzing, covering all aspects of this practical approach to finding bugs. As the most approachable and versatile of the available tools, the student will apply various fuzzing techniques to several real-world pieces of software. Students will learn strategies for analyzing attack surface, writing grammars, and generating effective corpus. We will explore in detail the latest innovations such as harnessing code coverage for guided evolutionary fuzzing and symbolic reasoning for concolic fuzzing. Through an applied understanding of introductory program analysis and binary translation, techniques for finding various bug classes and methods for improved crash debugging will be discussed. We will analyze the properties of memory corruption from integer overflows, uninitialized variables, use-after-free and look at applying tools such as compiler plugins, binary instrumentation frameworks, memory debuggers, and fuzzers to discovering each one. This class is designed to introduce students to the best tools and technology available for automating vulnerability discovery and crash triage with a focus on delivering a practical approach to applying this technology in real deployments at any scale. Early bird registration rate ends on the 1st of September",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2018",
+      "location": "China",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2018pek/sessions/3-day-training-1-vulnerability-discovery-and-triage-automation-training/",
+      "evidence-links": [],
+      "year": 2018,
+      "domains": [
+        "reverse-engineering",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "reverse-engineering": [],
+        "vulnerability-research": [
+          "vulnerability-discovery",
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "indirect",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The conference listing credits the individual with a place on the programme."
+      }
+    },
+    {
+      "name": "Richard Johnson",
+      "label": "Taint Driven Crash Triage",
+      "description": "This talk will show how dynamic dataflow analysis can be applied to greatly reduce the time required to triage crashes and determine the root cause. The author will demonstrate the taint driven triage approach using the opensource moflow tools created by Cisco Talos and compare the capabilities to other opensource and commercial offerings available today. The past several years has seen rapid advancement in automating software testing through fuzzing techniques and symbolic execution engines. Automated test generation tools produce data that require root cause analysis which is still primarily a manual effort requiring technical reverse engineering and debugging expertise.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2018",
+      "location": "China",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2018pek/sessions/taint-driven-crash-triage/",
+      "evidence-links": [],
+      "year": 2018,
+      "domains": [
+        "reverse-engineering",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "reverse-engineering": [],
+        "vulnerability-research": [
+          "fuzzing-and-automated-testing"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "indirect",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The conference listing credits the individual with a place on the programme."
+      }
     },
     {
       "name": "Richard Johnson",

@@ -199,6 +199,8 @@ class EndorsementSchemaTests(unittest.TestCase):
             domains=("vulnerability-research",),
             evidence_links=({"title": "CVE record", "url": "https://www.cve.org/CVERecord?id=CVE-2026-1234"},),
         )
+        self.assertIs(record["povs-taxonomy"]["trusted"], True)
+        self.assertIn("globally trusted", record["povs-taxonomy"]["explanation"])
         record["domains"] = ["cloud-security", "vulnerability-research"]
         record["subspecialties"] = {
             "cloud-security": [],

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -190,6 +191,53 @@ class IndividualMergeTests(unittest.TestCase):
             self.assertNotIn("last-updated", first)
             self.assertNotIn("last-updated", second)
             self.assertEqual(second, first)
+
+    def test_mitre_rebuild_deduplicates_refreshed_cve_against_archive(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            whitelist = root / "data" / "individuals-enumeration.txt"
+            whitelist.parent.mkdir(parents=True)
+            whitelist.write_text("Casey Example\n", encoding="utf-8")
+
+            current = endorsement("Casey Example", "CVE-2026-12345")
+            current.update(
+                {
+                    "assessor": "MITRE CVE Program",
+                    "assessor-id": "mitre",
+                    "type": "vulnerability_discovery",
+                    "domains": ["vulnerability-research"],
+                }
+            )
+            current["description"] = "Refreshed source description."
+            staged = root / "tmp" / "endorsements" / "mitre"
+            staged.mkdir(parents=True)
+            (staged / "cve-records-2026.json").write_text(
+                json.dumps([current]), encoding="utf-8"
+            )
+
+            archived = dict(current)
+            archived["description"] = "Older archived description."
+            archive_dir = root / "data" / "archives" / "cve"
+            archive_dir.mkdir(parents=True)
+            with zipfile.ZipFile(archive_dir / "cve-records-2026.zip", "w") as bundle:
+                bundle.writestr("cve-records-2026.json", json.dumps([archived]))
+
+            assessors = root / "data" / "assessors"
+            build_assessor_individuals(
+                "mitre", endorsements_directory=root / "tmp" / "endorsements",
+                profiles_directory=root / "tmp" / "profiles", assessors_directory=assessors,
+            )
+            profile = json.loads(
+                (
+                    assessors / "mitre" / "individuals" / "casey-example.json"
+                ).read_text(encoding="utf-8")
+            )
+
+            self.assertEqual(len(profile["endorsements"]), 1)
+            self.assertEqual(
+                profile["endorsements"][0]["description"],
+                "Refreshed source description.",
+            )
 
     def test_canonical_rebuild_preserves_timestamp_for_deeply_equal_content(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

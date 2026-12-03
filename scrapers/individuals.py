@@ -91,7 +91,18 @@ def build_assessor_individuals(
             record["name"] = name
             identity = _person_identity(name)
             person = grouped.setdefault(identity, {"name": name, "records": {}, "profiles": []})
-            key = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            label = record.get("label")
+            if (
+                assessor_id == "mitre"
+                and isinstance(label, str)
+                and label.upper().startswith("CVE-")
+            ):
+                # A CVE's identifier is its stable identity. If a refreshed
+                # staging record and an older archive overlap, keep the first
+                # (staging is loaded first) instead of emitting both versions.
+                key = f"cve:{label.upper()}"
+            else:
+                key = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             person["records"].setdefault(key, record)
 
     profile_directory = profiles_directory / assessor_id

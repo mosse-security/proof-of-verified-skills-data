@@ -18,6 +18,22 @@ REMEDIATION = re.compile(
     r"\b(?:has|have|was|were|is) (?:been )?(?:fixed(?!-length)|patched|resolved)\b|"
     r"\breleased (?:a |an )?(?:fix|patch|patched)\b|\bfixed in (?:version|release|commit|v?\d)", re.I,
 )
+CVE_TRUST_EXPLANATION = (
+    "MITRE publishes credited vulnerability findings through its globally trusted CVE catalogue."
+)
+
+
+def apply_mitre_cve_trust_policy(record: dict[str, Any]) -> None:
+    """Mark published MITRE CVE records as trusted, including archived records."""
+    if (
+        record.get("assessor-id") != "mitre"
+        or not isinstance(record.get("label"), str)
+        or not re.fullmatch(r"CVE-\d{4}-\d+", record["label"], re.I)
+    ):
+        return
+    taxonomy = record.setdefault("povs-taxonomy", {})
+    taxonomy["trusted"] = True
+    taxonomy["explanation"] = CVE_TRUST_EXPLANATION
 
 
 def links_to_work(link: Mapping[str, str]) -> bool:
@@ -97,6 +113,8 @@ def apply_taxonomy(record: dict[str, Any]) -> None:
         "verifiable": verifiable,
         "explanation": explanation,
     }
+
+    apply_mitre_cve_trust_policy(record)
 
     apply_evidence_floor(record)
 

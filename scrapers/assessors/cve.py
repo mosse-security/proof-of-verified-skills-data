@@ -13,6 +13,7 @@ from typing import Any, Iterator, Mapping
 from ..enrichment import EnrichmentCatalog
 from ..identity_registry import IdentityRegistry, clean_person_name
 from ..schema import AssessorMetadata, build_endorsement_record
+from ..taxonomy import apply_mitre_cve_trust_policy
 
 
 _CVE_ID = re.compile(r"^CVE-(?P<year>20\d{2})-(?P<number>\d{4,})$", re.IGNORECASE)
@@ -113,6 +114,8 @@ class CveScraper:
             if resumable
             else []
         )
+        for record in records:
+            apply_mitre_cve_trust_policy(record)
         if not resumable:
             review_path.write_text("", encoding="utf-8")
             processed_path.write_text(
@@ -230,6 +233,11 @@ class CveScraper:
         whitelist_signature: tuple[int, int],
         year: int | None = None,
     ) -> tuple[set[str], bool]:
+        # Without a source commit we cannot know whether the on-disk checkout
+        # changed since the ledger was written. Rescan instead of silently
+        # skipping newly added or updated CVE files on a later run.
+        if commit == "unknown":
+            return set(), False
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
         except OSError:

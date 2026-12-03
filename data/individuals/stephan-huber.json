@@ -1,15 +1,16 @@
 {
   "name": "Stephan Huber",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-12-03T23:05:30Z",
   "biography": "",
   "contact": [],
   "tags": [
+    "cve-researcher",
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 3,
-    "assessors": 1,
-    "with-evidence": 1,
+    "endorsements": 5,
+    "assessors": 3,
+    "with-evidence": 3,
     "without-evidence": 2,
     "by-domain": {
       "cloud-security": 0,
@@ -22,7 +23,7 @@
       "penetration-testing": 1,
       "red-teaming": 0,
       "reverse-engineering": 0,
-      "vulnerability-research": 3,
+      "vulnerability-research": 5,
       "identity-and-access-management": 0,
       "iot-security": 1,
       "operational-technology-security": 0,
@@ -61,6 +62,45 @@
         "explanation": "The conference listing credits the individual with a place on the programme."
       },
       "location": "United States"
+    },
+    {
+      "name": "Stephan Huber",
+      "label": "Extracting All Your Secrets: Vulnerabilities in Android Password Managers",
+      "description": "In summary, we will show the most common implementation pitfalls and design failures as well as how we exploited them in the aforementioned Android password managers. We will show that a faulty concept will break the confidentiality even without root privileges. Furthermore, we explain countermeasures and best practice approaches to avoid these vulnerabilities. While this shows that even the most basic functions of a password manager are often vulnerable, these apps also provide additional features which can, again, impact security. We found that, for example, auto-fill functions for applications could be abused to steal the stored secrets from the password manager application using “hidden phishing” attacks. For a better support of auto-filling password forms in web pages, some of the applications provide their own web browsers. These browsers are an additional source of vulnerabilities, such as privacy leakage. In the talk, we will even show some cases of remote password stealing that were possible due to flaws in these integrated browsers. In order to answer these questions, we performed a security analysis on 15 of the most popular Android password manager applications (based on download count). The overall results were extremely worrying and revealed that allegedly secure password manager applications do not provide enough protection mechanisms for the stored passwords and credentials. In this talk we will present the results of our analysis, including findings on well-known apps such as LastPass, Dashlane, Keeper and 1Password. In many apps, serious implementation flaws resulted in severe security vulnerabilities. Some applications stored the master password chosen by the user in plaintext or implemented hard-coded crypto keys in the program code. As a consequence, the crypto algorithm can easily be circumvented and all data becomes available to the attacker. In other cases, we could simply access all “securely protected passwords/credentials” with the help of an additional app. Once installed on the device, it extracts all passwords/credentials in plaintext and sends them to the attacker. In yet another case, we could use a so-called data residue attack to access the master key of an application. In most of the cases, no root permissions were required for a successful attack that gave us access to sensitive information such as the aforementioned master password. Furthermore, many of the apps completely ignore the problem of clipboard sniffing, meaning that there is no cleanup of the clipboard after credentials have been copied into it. There are different policies for the generation of secure passwords. However, one of the biggest challenges is to memorize all these complex passwords. Password manager applications are a promising way of storing all sensitive passwords cryptographically secure. Accessing these passwords is only possible if the user enters the correct master password, which is the only password that he needs to remember. At first, the requirements for a password manager application seem simple: Storing the passwords of a user in a secure and confidential way. On the other hand, the stakes are high. If the protection breaks, the attacker gets access to all of the user’s passwords. We therefore investigated what the reality looks like for mobile password manger applications on Android. Applications vendors advertise their password manager applications as “bank-level” or “military-grade” secure. However, can users be really sure that their secrets are stored in a secure way? Or can they be accessed by an attacker?",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2017",
+      "location": "Netherlands",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2017ams/sessions/extracting-all-your-secrets-vulnerabilities-in-android-password-managers/",
+      "evidence-links": [
+        {
+          "title": "#HITBGSEC 2017 CommSec D2 - 200+ Vulnerabilities In Android Phones - B. Guangdong & Z. Qing",
+          "url": "https://www.youtube.com/watch?v=JUJ1Ybofj_E"
+        },
+        {
+          "title": "#HITB2017AMS D2T1 - Vulnerabilities In Android Password Managers - Huber, Arzt & Rasthofer",
+          "url": "https://www.youtube.com/watch?v=L8HmNm0kCBc"
+        }
+      ],
+      "year": 2017,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": []
+      },
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
     },
     {
       "name": "Stephan Huber",
@@ -139,6 +179,43 @@
         "explanation": "The conference listing credits the individual with a place on the programme."
       },
       "location": "United States"
+    },
+    {
+      "name": "Stephan Huber",
+      "label": "CVE-2026-114542",
+      "description": "Use of Web Browser Cache Containing Sensitive Information vulnerability in Drupal Simple OAuth (OAuth2) & OpenID Connect allows Exploiting Incorrectly Configured Access Control Security Levels. This issue affects Simple OAuth (OAuth2) & OpenID Connect versions: from 6.1.0 to 6.1.3.",
+      "type": "vulnerability_discovery",
+      "assessor": "MITRE CVE Program",
+      "assessor-id": "mitre",
+      "assessor-category": "vulnerability_database",
+      "assessor-rigor-level": "high",
+      "reviewType": "committee_review",
+      "subtitle": "CVE",
+      "location": "Worldwide",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-114542",
+      "evidence-links": [
+        {
+          "title": "CVE record",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-114542"
+        }
+      ],
+      "year": 2026,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": [
+          "cve-analysis-and-vulnerability-disclosure"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "independently-reviewed",
+        "trusted": true,
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "MITRE publishes credited vulnerability findings through its globally trusted CVE catalogue."
+      }
     }
   ]
 }

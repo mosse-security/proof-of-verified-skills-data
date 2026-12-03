@@ -1,17 +1,18 @@
 {
   "name": "Andrea Continella",
-  "last-updated": "2026-11-30T09:24:40Z",
+  "last-updated": "2026-12-03T21:26:31Z",
   "biography": "",
   "contact": [],
   "tags": [
     "academic-researcher",
+    "threat-researcher",
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 5,
+    "endorsements": 6,
     "assessors": 4,
     "with-evidence": 3,
-    "without-evidence": 2,
+    "without-evidence": 3,
     "by-domain": {
       "cloud-security": 0,
       "cyber-defense": 1,
@@ -22,13 +23,13 @@
       "open-source-intelligence": 0,
       "penetration-testing": 0,
       "red-teaming": 1,
-      "reverse-engineering": 1,
-      "vulnerability-research": 3,
+      "reverse-engineering": 2,
+      "vulnerability-research": 4,
       "identity-and-access-management": 0,
-      "iot-security": 1,
+      "iot-security": 2,
       "operational-technology-security": 0,
       "threat-hunting": 0,
-      "cybercrime-and-fraud": 0,
+      "cybercrime-and-fraud": 1,
       "unknown": 1
     }
   },
@@ -105,6 +106,49 @@
     },
     {
       "name": "Andrea Continella",
+      "label": "Identifying Multi-binary Vulnerabilities in Embedded Firmware at Scale",
+      "description": "Finally, we will demo our tool, showing how it led to the detection of a previously unknown memory corruption vulnerability. We will then present the results and insights of our experiments. We first tested Karonte on 53 firmware samples from various vendors, showing that our prototype tool can successfully track and constrain multi-binary interactions. In doing so, we discovered 46 zero-day bugs, which we disclosed to the responsible entities. Then, we performed a large-scale experiment on 899 different samples, showing that Karonte scales well with firmware samples of different size and complexity, and can effectively and efficiently analyze real-world firmware in a generic and fully automated fashion. In this talk, we will unveil the inner peculiarities of embedded firmware, we will show why existing firmware analysis techniques are ineffective, and we will present Karonte, a novel static analysis tool capable of analyzing embedded-device firmware by modeling and tracking multi-binary interactions . Our tool is based on the intuition that binaries communicate using a finite set of Inter-Process Communication (IPC) paradigms, and it leverages commonalities in these paradigms to detect where user input is introduced into the firmware sample, and to identify interactions between the various components. The identified interactions are then used to track data flows between components, and perform cross-binary taint analysis, ultimately detecting insecure uses of the user-controlled input, which can lead to vulnerabilities. Low-power, single-purpose embedded devices (e.g., routers and IoT devices) have become ubiquitous. While they automate and simplify many aspects of our lives, recent large-scale attacks have shown that their sheer number poses a severe threat to the Internet infrastructure, which led to the development of an IoT-specific cybercrime underground. Unfortunately, the software on these systems is hardware-dependent, and typically executes in unique, minimal environments with non-standard configurations, making security analysis particularly challenging. Moreover, most of the existing devices implement their functionality through the use of multiple binaries. This multi-binary service implementation renders current static and dynamic analysis techniques either ineffective or inefficient, as they are unable to identify and adequately model the communication between the various executables. For example, embedded devices often expose web-based interfaces comprised by a web server and various back-end applications. In this architecture, any given piece of functionality often relies on the execution of multiple programs: e.g., the web server that accepts an HTTP request, a local binary that is summoned by the web server (e.g., using sockets), and an external command that is executed by the local binary to accomplish the request. Each interacting firmware component (the web server, the back-end applications, and other helper programs) can make different assumptions about the data being shared, and inconsistencies can manifest as security vulnerabilities.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2020",
+      "location": "Unknown",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2020ams/sessions/identifying-multi-binary-vulnerabilities-in-embedded-firmware-at-scale/",
+      "evidence-links": [],
+      "year": 2020,
+      "domains": [
+        "reverse-engineering",
+        "vulnerability-research",
+        "iot-security",
+        "cybercrime-and-fraud"
+      ],
+      "subspecialties": {
+        "reverse-engineering": [
+          "firmware-reverse-engineering"
+        ],
+        "vulnerability-research": [
+          "zero-day-and-0-day-research"
+        ],
+        "iot-security": [
+          "embedded-devices",
+          "automotive-security"
+        ],
+        "cybercrime-and-fraud": []
+      },
+      "povs-taxonomy": {
+        "evidence": "indirect",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": "unknown",
+        "explanation": "The conference listing credits the individual with a place on the programme."
+      }
+    },
+    {
+      "name": "Andrea Continella",
       "label": "Automated Black-box Security Testing of “Smart” Embedded Devices",
       "description": "Black-box fuzzing is often the only viable automated testing option in several scenarios. This is particularly important in the domain of Internet of Things (IoT) and embedded devices, due to the difficulties in obtaining or extracting custom firmware. Unfortunately, when applied naively, black-box fuzzing mostly produces invalid inputs, which are quickly discarded by the targeted device and do not penetrate its code. When dealing with IoT devices, another alternative is to leverage the companion apps (i.e., the mobile apps used to control an IoT device) to generate well-structured fuzzing inputs. This solution leads to better results but it is still ineffective as it produces fuzzing inputs that are constrained by app-side validation code, thus significantly limiting the range of discovered vulnerabilities. In this talk, we first present our approach for IoT black-box fuzzing, overcoming the limitations of existing tools. Our key observation is that there exist functions inside the companion apps that can be leveraged to generate optimal (i.e., valid yet under-constrained) fuzzing inputs. Such functions, which we call fuzzing triggers, are executed before any data-transforming functions (e.g., network serialization), but after the input validation code. Consequently, they generate inputs that are not constrained by app-side sanitization code, and, at the same time, are not discarded by the analyzed IoT device due to their invalid format. We developed and present Diane, a black-box fuzzer that combines static and dynamic analysis of Android apps to identify fuzzing triggers and use them to fuzz IoT devices automatically. Diane is independent of the network medium used by the analyzed app/IoT device and can fuzz devices that communicate with their companion apps both over WiFi and Bluetooth. We used Diane to analyze 11 popular IoT devices, and we identified 11 bugs, 9 of which are zero-day vulnerabilities , which we responsibly disclosed to the affected vendors. The results of our experiments show that without using fuzzing triggers, it is not possible to generate bug-triggering inputs for many devices and that our tool outperforms existing solutions. Finally, we present other use cases where our high-level approach can be applied for effective security testing of embedded devices, such as for identifying vulnerable update mechanisms and auditing trusted execution environments.",
       "type": "presentation",
@@ -114,6 +158,7 @@
       "assessor-rigor-level": "medium",
       "reviewType": "committee_review",
       "subtitle": "HITB 2023",
+      "location": "Netherlands",
       "url": "https://conference.hitb.org/hitbsecconf2023ams/session/automated-black-box-security-testing-of-smart-embedded-devices/",
       "evidence-links": [
         {
@@ -147,9 +192,8 @@
         "production": "unknown",
         "competition": false,
         "verifiable": true,
-        "explanation": "The cited recording makes the conference presentation available for review."
-      },
-      "location": "Netherlands"
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
     },
     {
       "name": "Andrea Continella",

@@ -1,28 +1,28 @@
 {
   "name": "Trammell Hudson",
-  "last-updated": "2026-11-27T09:05:36.740365Z",
+  "last-updated": "2026-12-03T21:28:55Z",
   "biography": "",
   "contact": [],
   "tags": [
     "top-conference-speaker"
   ],
   "stats": {
-    "endorsements": 8,
-    "assessors": 2,
-    "with-evidence": 1,
+    "endorsements": 10,
+    "assessors": 3,
+    "with-evidence": 3,
     "without-evidence": 7,
     "by-domain": {
       "cloud-security": 0,
-      "cyber-defense": 0,
+      "cyber-defense": 1,
       "devsecops": 0,
       "digital-forensics": 0,
       "grc": 0,
       "incident-response": 0,
       "open-source-intelligence": 0,
       "penetration-testing": 0,
-      "red-teaming": 0,
+      "red-teaming": 1,
       "reverse-engineering": 0,
-      "vulnerability-research": 1,
+      "vulnerability-research": 3,
       "identity-and-access-management": 0,
       "iot-security": 0,
       "operational-technology-security": 0,
@@ -219,6 +219,47 @@
     },
     {
       "name": "Trammell Hudson",
+      "label": "Heads Up: Bootstrapping Systems with Open Source Firmware",
+      "description": "Additionally, the hypervisor, kernel and initrd images are signed by keys controlled by the user, and the OS uses a signed, immutable root filesystem so that any software exploits that attempt to gain persistence will be detected. While all of these firmware and software changes don’t secure the system against every possible attack vector, they address several classes of attacks against the boot process and physical hardware that have been neglected in traditional installations, hopefully raising the difficulty beyond what most attackers are willing to spend. It is not just another Linux distribution – it combines physical hardening and flash security features with custom Coreboot firmware and a Linux boot loader in ROM. This moves the root of trust into the write-protected ROM and prevents further modifications to the bootup code. Controlling the first instruction the CPU executes allows Heads to measure every step of the boot process into the TPM, which makes it possible to attest to the user or a remote system that the firmware has not been tampered with. While modern Intel CPUs require binary blobs to boot, these non-Free components are included in the measurements and are at least guaranteed to be unchanging. Once the system is in a known good state, the TPM is used as a hardware key storage to decrypt the drive. Heads builds on several years of firmware security research focused on firmware vulnerabilities (“Thunderstrike: EFI bootkits for Apple Macbooks” and “Thunderstrike 2”) as well as many other CCC talks (“Hardening hardware and choosing a #goodBIOS”, “Beyond anti evil maid”, “Towards (reasonably) trustworthy x86 laptops”, etc.) and combines these ideas into a single system. Heads is an open source custom firmware and OS configuration for laptops and servers that aims to provide slightly better physical security and protection for data on the system. Unlike Tails, which aims to be a stateless OS that leaves no trace on the computer of its presence, Heads is intended for the case where you need to store data and state on the computer. It targets specific models of commodity hardware and takes advantage of lessons learned from several years of vulnerability research.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2017",
+      "location": "Netherlands",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2017ams/sessions/heads-up-bootstrapping-systems-with-open-source-firmware/",
+      "evidence-links": [
+        {
+          "title": "#HITB2017AMS D2T1 - Bootstrapping Systems With Open Source Firmware - Trammell Hudson",
+          "url": "https://www.youtube.com/watch?v=0UtTGwO73TA"
+        }
+      ],
+      "year": 2017,
+      "domains": [
+        "cyber-defense",
+        "red-teaming",
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "cyber-defense": [],
+        "red-teaming": [],
+        "vulnerability-research": [
+          "exploit-mitigation-and-hardening"
+        ]
+      },
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
+    },
+    {
+      "name": "Trammell Hudson",
       "label": "Modchips of the State",
       "description": "Modchips of the State",
       "type": "presentation",
@@ -246,6 +287,45 @@
         "explanation": "The cited recording makes the conference presentation available for review."
       },
       "location": "Germany"
+    },
+    {
+      "name": "Trammell Hudson",
+      "label": "Now You See It: TOCTOU Attacks Against Secure Boot and BootGuard",
+      "description": "In this talk we’ll demonstrate how to build an inexpensive open source tool for investigating these TOCTOU techniques and how to use it to test the security of your own systems. BootGuard’s Verified Boot mode on modern Intel CPUs is the core root of trust and measurement during the boot process, and preserves the chain of trust by only executing firmware with a valid vendor signature. These protections are supposed to be secure against physical attacks on the SPI flash, although we’ve found multiple errors in handling the firmware volumes as well as a new technique for changing the firmware after the signature check has been done.",
+      "type": "presentation",
+      "assessor": "HITB (Hack In The Box Security Conference)",
+      "assessor-id": "hitb",
+      "assessor-category": "conference_industry",
+      "assessor-rigor-level": "medium",
+      "reviewType": "committee_review",
+      "subtitle": "HITB 2019",
+      "location": "Netherlands",
+      "url": "https://archive.conference.hitb.org/hitbsecconf2019ams/sessions/now-you-see-it-toctou-attacks-against-secure-boot-and-bootguard/",
+      "evidence-links": [
+        {
+          "title": "#HITB2019AMS D1T1 - TOCTOU Attacks Against Secure Boot And BootGuard - Trammell Hudson & Peter Bosch",
+          "url": "https://www.youtube.com/watch?v=hx9MS1_1e2c"
+        },
+        {
+          "title": "#HITB2017AMS COMMSEC D1 - Fault Injection Attacks On Secure Boot - Niek Timmers and Albert Spruyt",
+          "url": "https://www.youtube.com/watch?v=j-WFA-0c74g"
+        }
+      ],
+      "year": 2019,
+      "domains": [
+        "vulnerability-research"
+      ],
+      "subspecialties": {
+        "vulnerability-research": []
+      },
+      "povs-taxonomy": {
+        "evidence": "observable",
+        "trusted": "unknown",
+        "production": "unknown",
+        "competition": false,
+        "verifiable": true,
+        "explanation": "The cited material makes the endorsed work available for independent review."
+      }
     },
     {
       "name": "Trammell Hudson",
