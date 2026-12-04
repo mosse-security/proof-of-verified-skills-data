@@ -181,7 +181,7 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
       </div>
     </div>
     <div class="evidence-list">
-      {endorsements.length ? endorsements.map((item, index) => <button type="button" class="evidence-row" data-open-id={`endorsement-${index}`} data-assessor={item.assessor || ''} data-analytics-assessor={item['assessor-id'] || ''} data-analytics-record-type={item.type || 'unknown'} data-analytics-evidence={item['povs-taxonomy'].evidence} data-analytics-has-video={String(Boolean(youtubeEmbedFor(item)))}>
+      {endorsements.length ? endorsements.map((item, index) => <button type="button" class="evidence-row" aria-label={`Open details for ${titleFor(item)}`} data-open-id={`endorsement-${index}`} data-assessor={item.assessor || ''} data-analytics-assessor={item['assessor-id'] || ''} data-analytics-record-type={item.type || 'unknown'} data-analytics-evidence={item['povs-taxonomy'].evidence} data-analytics-has-video={String(Boolean(youtubeEmbedFor(item)))}>
         <span class="row-main">
           <span class="row-title-line"><strong>{titleFor(item)}</strong>{criticalityFor(item) && <small class={`criticality criticality-${criticalityFor(item)?.split(' ')[0].toLowerCase()}`}>{criticalityFor(item)}</small>}</span>
           {cveTitleFor(item) && <small class="cve-title">{cveTitleFor(item)}</small>}
@@ -198,6 +198,7 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
           <span class:list={['domain-badge', !hasClassifiedDomain(item) && 'domain-badge-unclassified']} title={endorsementDomains(item).map(formatDomain).join(', ') || 'Cyber domain not classified'}>{endorsementDomains(item).length > 1 ? 'Multiple domains' : formatDomain(endorsementDomains(item)[0] || 'Unclassified')}</span>
           <span class="row-context">
             <strong class={`level-chip ${chipClasses[item['povs-taxonomy'].evidence]}`}>{evidenceChipLabels[item['povs-taxonomy'].evidence]}</strong>
+            <span class="evidence-open-cue" aria-hidden="true">Details <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8 4l4 4-4 4" /></svg></span>
           </span>
         </span>
       </button>) : <div class="empty-state"><strong>No proof records match this view.</strong><span>There are no public endorsements for this individual yet.</span></div>}
