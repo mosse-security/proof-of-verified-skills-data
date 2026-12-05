@@ -1,20 +1,47 @@
 ---
 import Base from '../layouts/Base.astro';
+import world from 'world-atlas/countries-110m.json';
+import { geoNaturalEarth1, geoPath } from 'd3-geo';
+import isoCountries from 'i18n-iso-countries';
+import englishCountryNames from 'i18n-iso-countries/langs/en.json';
+import { feature } from 'topojson-client';
+import type { FeatureCollection, Geometry } from 'geojson';
+import type { Topology } from 'topojson-specification';
+import { listCountries } from '../lib/countries';
 import { formatDomain, listProfiles, listProfilesWithVerifiedImages } from '../lib/records';
 import { sitePath } from '../lib/site';
 
 const cyberDomains = [...new Set(listProfiles().flatMap((profile) => profile.domains))]
   .filter((domain) => !['unknown', 'unclassified'].includes(domain.trim().toLowerCase()))
   .sort((a, b) => formatDomain(a).localeCompare(formatDomain(b)));
+const countries = listCountries().filter((country) => country.name !== 'Worldwide' && country.people.length > 0);
+isoCountries.registerLocale(englishCountryNames);
+const countryFeatures = (feature(world as unknown as Topology, 'countries') as FeatureCollection<Geometry, { name?: string }>).features
+  .filter((country) => country.properties?.name !== 'Antarctica');
+const countryCollection: FeatureCollection<Geometry, { name?: string }> = { type: 'FeatureCollection', features: countryFeatures };
+const countryProjection = geoNaturalEarth1().fitExtent([[12, 12], [948, 488]], countryCollection);
+const countryPath = geoPath(countryProjection);
+const countriesByMapId = new Map(countries.flatMap((country) => {
+  const alpha2 = isoCountries.getAlpha2Code(country.name, 'en');
+  const numeric = alpha2 ? isoCountries.alpha2ToNumeric(alpha2) : undefined;
+  return numeric ? [[numeric, country] as const] : [];
+}));
+const mapFeatures = countryFeatures.map((shape) => ({
+  id: String(shape.id ?? ''),
+  name: shape.properties?.name ?? 'Country',
+  path: countryPath(shape) ?? '',
+  country: countriesByMapId.get(String(shape.id ?? '').padStart(3, '0')),
+})).filter((shape) => shape.path);
+const mappedCountrySlugs = new Set(mapFeatures.flatMap((shape) => shape.country ? [shape.country.slug] : []));
 const photoPool = listProfilesWithVerifiedImages().map((profile) => ({
   ...profile,
   href: sitePath(`/individuals/${encodeURIComponent(profile.slug)}/`),
 }));
 const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
 ---
-<Base home title="Discover vetted cyber professionals based on their track record | Vetted Cyber Talent" description="Explore public records of cybersecurity research, conference presentations, vulnerability discoveries and other work, with links to their sources and review processes.">
+<Base home title="Discover cyber professionals with a peer-reviewed track record | Vetted Cyber Talent" description="Explore cybersecurity professionals through public records of their work, with links to evidence and independent review.">
   <section class="simple-home">
-    <h1>Discover vetted cyber professionals based on their track record</h1>
+    <h1>Discover cyber professionals<br />with a peer-reviewed track record</h1>
     <p class="simple-home-intro">Explore public records of cybersecurity research, conference talks, vulnerability findings, and achievements. Each record links to its source and shows who assessed it.</p>
     <form class="homepage-search" action={sitePath('/search/')} method="get">
       <label for="homepage-search-input">Search the registry</label>
@@ -55,6 +82,24 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
       <nav class="home-domain-grid" aria-label="Cyber domains">
         {cyberDomains.map((domain) => <a href={sitePath(`/domains/${encodeURIComponent(domain)}/`)}><span>{formatDomain(domain)}</span><span aria-hidden="true">→</span></a>)}
       </nav>
+    </section>
+    <section class="home-domain-section home-country-section" aria-labelledby="home-country-title">
+      <header class="home-domain-heading">
+        <h2 id="home-country-title">Search by country</h2>
+        <p>Explore countries connected to public records.</p>
+      </header>
+      <p class="home-country-note">Countries reflect the event or program associated with a record, not where a person lives.</p>
+      <div class="home-country-explorer">
+        <div class="home-world-map-panel">
+          <svg class="home-world-map" viewBox="0 0 960 500" role="group" aria-label="World map. Highlighted countries have public records and can be selected.">
+            {mapFeatures.map((shape) => shape.country ? <a class="home-world-map-link" href={sitePath(`/countries/${shape.country.slug}/`)} aria-label={`${shape.country.name}: ${shape.country.people.length.toLocaleString()} profiles`}><path class="home-world-map-country is-active" d={shape.path}><title>{shape.country.name} · {shape.country.people.length.toLocaleString()} profiles</title></path></a> : <path class="home-world-map-country" d={shape.path} aria-hidden="true" />)}
+          </svg>
+          <div class="home-world-map-caption"><span><i aria-hidden="true"></i>Countries with public records</span><a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Map boundaries: Natural Earth</a></div>
+        </div>
+        <nav class="home-country-list" aria-label="Countries with public records">
+          {countries.map((country) => <a href={sitePath(`/countries/${country.slug}/`)}><span>{country.name}</span><span>{country.people.length.toLocaleString()} profiles</span><b aria-hidden="true">→</b></a>)}
+        </nav>
+      </div>
     </section>
   </section>
 </Base>
@@ -110,6 +155,7 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
     let timer: number | undefined;
     let rotationTimer: number | undefined;
     let isRotating = false;
+    let carouselVisible = false;
     const pause = () => { if (timer) window.clearTimeout(timer); timer = undefined; };
     const normalizeForward = () => {
       const distance = step();
@@ -146,7 +192,7 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
       }
     };
     const resume = (delay = 4800) => {
-      if (prefersReducedMotion || timer || document.hidden || carousel.contains(document.activeElement)) return;
+      if (prefersReducedMotion || timer || document.hidden || !carouselVisible || carousel.contains(document.activeElement)) return;
       timer = window.setTimeout(() => {
         timer = undefined;
         advance();
@@ -169,6 +215,12 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
         window.setTimeout(() => resume(1500), 1500);
       });
     });
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      carouselVisible = entry.isIntersecting;
+      if (carouselVisible) resume(1600);
+      else pause();
+    }, { threshold: 0.05 });
+    visibilityObserver.observe(carousel);
     resume(1600);
   });
 </script>
