@@ -1,6 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import { listProfilesWithVerifiedImages } from '../lib/records';
 import { sitePath } from '../lib/site';
+
+const photoPool = listProfilesWithVerifiedImages().map((profile) => ({
+  ...profile,
+  href: sitePath(`/individuals/${encodeURIComponent(profile.slug)}/`),
+}));
+const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
 ---
 <Base home title="Discover vetted cyber professionals based on their track record | Vetted Cyber Talent" description="Explore public records of cybersecurity research, conference presentations, vulnerability discoveries and other work, with links to their sources and review processes.">
   <section class="simple-home">
@@ -13,6 +20,17 @@ import { sitePath } from '../lib/site';
         <button type="submit">Search</button>
       </div>
     </form>
+    <section class="home-featured" aria-label="Featured profiles">
+      <header class="home-featured-header">
+        <div class="home-featured-controls" aria-label="Profile carousel controls">
+          <button type="button" data-profile-scroll="left" aria-label="Scroll profiles left">←</button>
+          <button type="button" data-profile-scroll="right" aria-label="Scroll profiles right">→</button>
+        </div>
+      </header>
+      <div class="home-profile-track" tabindex="0" aria-label="Featured cybersecurity professional profiles">
+      </div>
+      <script type="application/json" class="home-profile-pool" set:html={photoPoolJson}></script>
+    </section>
     <div class="simple-home-actions">
       <a class="simple-home-card simple-home-card-primary" href={sitePath('/directory/')}><span class="simple-home-icon">⌕</span><strong>Find a person</strong><small>Search the directory by name.</small><b>Search by name →</b></a>
       <a class="simple-home-card" href={sitePath('/domains/')}><span class="simple-home-icon">◈</span><strong>Browse by cyber domain</strong><small>Choose a cybersecurity specialty.</small><b>Search by cyber domain →</b></a>
@@ -28,3 +46,117 @@ import { sitePath } from '../lib/site';
     </div>
   </section>
 </Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.home-featured').forEach((carousel) => {
+    const track = carousel.querySelector<HTMLElement>('.home-profile-track');
+    const poolElement = carousel.querySelector<HTMLScriptElement>('.home-profile-pool');
+    if (!track || !poolElement) return;
+    const pool = JSON.parse(poolElement.textContent || '[]') as Array<{ name: string; endorsements: number; photo: string; href: string }>;
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    let nextProfileIndex = 24;
+    const createCard = (profile: typeof pool[number]): HTMLAnchorElement => {
+      const card = document.createElement('a');
+      card.className = 'home-profile-card';
+      card.href = profile.href;
+      const imageFrame = document.createElement('span');
+      imageFrame.className = 'home-profile-image';
+      const image = document.createElement('img');
+      image.src = profile.photo;
+      image.alt = profile.name;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.addEventListener('error', () => {
+        card.remove();
+        const replacement = pool[nextProfileIndex++];
+        if (replacement) track.append(createCard(replacement));
+      }, { once: true });
+      imageFrame.append(image);
+      const content = document.createElement('span');
+      content.className = 'home-profile-content';
+      const name = document.createElement('strong');
+      name.textContent = profile.name;
+      const count = document.createElement('span');
+      count.className = 'home-profile-count';
+      count.textContent = `${profile.endorsements.toLocaleString()} endorsements`;
+      content.append(name, count);
+      card.append(imageFrame, content);
+      return card;
+    };
+    const fragment = document.createDocumentFragment();
+    for (const profile of pool.slice(0, 24)) {
+      fragment.append(createCard(profile));
+    }
+    track.append(fragment);
+    if (!track.children.length) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 13;
+    const step = () => (track.querySelector<HTMLElement>('.home-profile-card')?.getBoundingClientRect().width ?? track.clientWidth * .8) + gap;
+    let timer: number | undefined;
+    let rotationTimer: number | undefined;
+    let isRotating = false;
+    const pause = () => { if (timer) window.clearTimeout(timer); timer = undefined; };
+    const normalizeForward = () => {
+      const distance = step();
+      while (track.scrollLeft >= distance - 1 && track.children.length > 1) {
+        const first = track.firstElementChild;
+        if (!first) break;
+        track.append(first);
+        track.scrollLeft = Math.max(0, track.scrollLeft - distance);
+      }
+      if (rotationTimer) window.clearTimeout(rotationTimer);
+      rotationTimer = undefined;
+      isRotating = false;
+    };
+    const scheduleNormalize = () => {
+      if (rotationTimer) window.clearTimeout(rotationTimer);
+      rotationTimer = window.setTimeout(normalizeForward, 180);
+    };
+    track.addEventListener('scroll', scheduleNormalize, { passive: true });
+    const advance = (direction = 1) => {
+      if (isRotating || track.children.length < 2) return;
+      isRotating = true;
+      const distance = step();
+      if (direction > 0) {
+        track.scrollBy({ left: distance, behavior: 'smooth' });
+        rotationTimer = window.setTimeout(normalizeForward, 700);
+      } else {
+        const last = track.lastElementChild;
+        if (last) {
+          track.prepend(last);
+          track.scrollLeft += distance;
+          requestAnimationFrame(() => track.scrollBy({ left: -distance, behavior: 'smooth' }));
+        }
+        rotationTimer = window.setTimeout(normalizeForward, 700);
+      }
+    };
+    const resume = (delay = 4800) => {
+      if (prefersReducedMotion || timer || document.hidden || carousel.contains(document.activeElement)) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        advance();
+        resume();
+      }, delay);
+    };
+    track.addEventListener('touchstart', pause, { passive: true });
+    track.addEventListener('touchend', () => window.setTimeout(() => resume(1500), 1500), { passive: true });
+    carousel.addEventListener('pointerdown', pause);
+    document.addEventListener('pointerup', () => window.setTimeout(() => resume(1500), 1500));
+    carousel.addEventListener('focusin', pause);
+    carousel.addEventListener('focusout', (event) => {
+      if (!carousel.contains(event.relatedTarget as Node | null)) window.setTimeout(() => resume(1500), 1500);
+    });
+    document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+    carousel.querySelectorAll<HTMLButtonElement>('[data-profile-scroll]').forEach((button) => {
+      button.addEventListener('click', () => {
+        pause();
+        advance(button.dataset.profileScroll === 'right' ? 1 : -1);
+        window.setTimeout(() => resume(1500), 1500);
+      });
+    });
+    resume(1600);
+  });
+</script>

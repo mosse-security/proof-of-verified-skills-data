@@ -80,6 +80,13 @@ export interface Summary {
   achievements: number;
 }
 
+export interface ProfileWithVerifiedImage {
+  slug: string;
+  name: string;
+  endorsements: number;
+  photo: string;
+}
+
 const ACHIEVEMENT_TAGS = new Set([
   'ctf-participant',
   'ctf-champion',
@@ -224,4 +231,28 @@ export function safeExternalUrl(value?: string): string | undefined {
     const url = new URL(value);
     return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
   } catch { return undefined; }
+}
+
+let profilesWithVerifiedImages: ProfileWithVerifiedImage[] | undefined;
+export function listProfilesWithVerifiedImages(): ProfileWithVerifiedImage[] {
+  if (profilesWithVerifiedImages) return profilesWithVerifiedImages;
+  if (!contactInfoDir) return [];
+  const bySlug = new Map(listProfiles().map((profile) => [profile.slug, profile]));
+  profilesWithVerifiedImages = readdirSync(contactInfoDir)
+    .filter((file) => file.endsWith('.json'))
+    .flatMap((file) => {
+      const slug = file.slice(0, -5);
+      const profile = bySlug.get(slug);
+      if (!profile) return [];
+      const data = JSON.parse(readFileSync(join(contactInfoDir, file), 'utf8')) as Pick<Person, 'image'>;
+      const verifiedPhoto = data.image?.verified === true ? safeExternalUrl(data.image.url) : undefined;
+      // GrrCON's imported speaker image matches include non-person assets (for
+      // example, a Doritos bag, pets, and illustrations). Keep that source out
+      // of the homepage portrait carousel until its matches are reviewed.
+      const photoHost = verifiedPhoto ? new URL(verifiedPhoto).hostname.toLowerCase() : '';
+      const photo = photoHost === 'grrcon.com' || photoHost.endsWith('.grrcon.com') ? undefined : verifiedPhoto;
+      return photo ? [{ slug, name: profile.name, endorsements: profile.endorsements, photo }] : [];
+    })
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+  return profilesWithVerifiedImages;
 }
