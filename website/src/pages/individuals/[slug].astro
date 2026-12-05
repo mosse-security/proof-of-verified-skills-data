@@ -3,6 +3,7 @@ import EvidenceMix from '../../components/EvidenceMix.astro';
 import Base from '../../layouts/Base.astro';
 import { MIN_SOCIAL_CARD_ENDORSEMENTS } from '../../lib/social-card.mjs';
 import { challengesForTags } from '../../lib/challenges';
+import { sitePath } from '../../lib/site';
 import {
   endorsementDomains,
   displayEndorsementLocation,
@@ -230,9 +231,11 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
   </section>}
 
   {endorsements.length > 0 && <div class="profile-evidence-footer">
-    <details class="profile-verification-note" aria-label="Questions about these records">
-      <summary><span>About the evidence</span><b>Questions and corrections</b></summary>
-    <div class="profile-verification-note-panel">
+    <section class="profile-footer-column profile-footer-faq" aria-label="Frequently asked questions">
+      <h2>FAQ</h2>
+      <details class="profile-verification-note" aria-label="Questions about these records">
+        <summary><span>Read common questions</span></summary>
+        <div class="profile-verification-note-panel">
       <details>
         <summary>What do the evidence bands mean?</summary>
         <p>Each color explains how a public record supports this profile. It does not rate the person.</p>
@@ -258,9 +261,18 @@ const correctionMessage = `To: contact@vetted-cyber-talent.com\nSubject: Profile
         <summary>How can I correct or upgrade the record?</summary>
         <p>If you know of a recording or other public evidence, or can help us verify that work was used in production, please <a href="mailto:contact@vetted-cyber-talent.com">contact us</a>. Verified evidence may allow us to upgrade the record.</p>
       </details>
-    </div>
-    </details>
-    <button type="button" class="profile-correction-link" data-correction-open>Report a profile error</button>
+        </div>
+      </details>
+    </section>
+    <section class="profile-footer-column profile-footer-related" aria-label="More profiles">
+      <h2>Explore more profiles</h2>
+      {domainSummaries[0] ? <><p>Browse people with records in {formatDomain(domainSummaries[0].domain)}.</p><a class="profile-footer-action" href={sitePath(`/domains/${encodeURIComponent(domainSummaries[0].domain)}/`)}>See more profiles <span aria-hidden="true">→</span></a></> : <><p>Find more people and public records in the directory.</p><a class="profile-footer-action" href={sitePath('/directory/')}>Browse the directory <span aria-hidden="true">→</span></a></>}
+    </section>
+    <section class="profile-footer-column profile-footer-report" aria-label="Report a profile error">
+      <h2>Help improve this profile</h2>
+      <p>Spotted something inaccurate? Let us know.</p>
+      <button type="button" class="profile-correction-link" data-correction-open>Report profile error <span aria-hidden="true">→</span></button>
+    </section>
   </div>}
 
   <dialog class="correction-dialog" aria-labelledby="correction-title" data-correction-dialog>
