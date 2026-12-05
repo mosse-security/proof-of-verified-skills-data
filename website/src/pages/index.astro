@@ -11,9 +11,32 @@ import { listCountries } from '../lib/countries';
 import { formatDomain, listProfiles, listProfilesWithVerifiedImages } from '../lib/records';
 import { sitePath } from '../lib/site';
 
-const cyberDomains = [...new Set(listProfiles().flatMap((profile) => profile.domains))]
+const profiles = listProfiles();
+const cyberDomains = [...new Set(profiles.flatMap((profile) => profile.domains))]
   .filter((domain) => !['unknown', 'unclassified'].includes(domain.trim().toLowerCase()))
   .sort((a, b) => formatDomain(a).localeCompare(formatDomain(b)));
+const mostVettedPool = profiles
+  .slice()
+  .sort((a, b) => b.endorsers - a.endorsers || b.endorsements - a.endorsements || a.name.localeCompare(b.name))
+  .slice(0, 100)
+  .map((person) => ({
+    name: person.name,
+    endorsers: person.endorsers,
+    endorsements: person.endorsements,
+    achievements: person.achievements,
+    evidenceCounts: person.evidenceCounts,
+    href: sitePath(`/individuals/${encodeURIComponent(person.slug)}/`),
+  }));
+const shuffle = <T,>(items: T[]) => {
+  const shuffled = items.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+const initialMostVetted = shuffle(mostVettedPool).slice(0, 10);
+const mostVettedPoolJson = JSON.stringify(mostVettedPool).replace(/</g, '\\u003c');
 const countries = listCountries().filter((country) => country.name !== 'Worldwide' && country.people.length > 0);
 isoCountries.registerLocale(englishCountryNames);
 const countryFeatures = (feature(world as unknown as Topology, 'countries') as FeatureCollection<Geometry, { name?: string }>).features
@@ -100,6 +123,39 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
           {countries.map((country) => <a href={sitePath(`/countries/${country.slug}/`)}><span>{country.name}</span><span>{country.people.length.toLocaleString()} profiles</span><b aria-hidden="true">→</b></a>)}
         </nav>
       </div>
+    </section>
+    <section class="home-domain-section home-most-vetted" aria-labelledby="home-most-vetted-title">
+      <header class="home-domain-heading home-most-vetted-heading">
+        <h2 id="home-most-vetted-title">Explore the registry</h2>
+        <p>Discover cybersecurity professionals whose public work has been assessed by multiple independent assessors. See the findings, evidence, and assessors behind each record.</p>
+      </header>
+      <div class="directory-table most-vetted-table home-most-vetted-table" aria-label="Randomly selected profiles from The Most Vetted list">
+        <div class="directory-row directory-header"><span>Name</span><span>Assessors</span><span>Endorsements</span><span>POVS Achievements</span><span>Evidence mix</span></div>
+        <div data-home-vetted-rows>
+          {initialMostVetted.map((person) => {
+            const evidenceTotal = Object.values(person.evidenceCounts).reduce((sum, count) => sum + count, 0);
+            return <a class="directory-row" href={person.href}>
+              <span class="directory-name"><strong>{person.name}</strong></span>
+              <span class="directory-number directory-endorsers">{person.endorsers.toLocaleString()}</span>
+              <span class="directory-number directory-endorsements">{person.endorsements.toLocaleString()}</span>
+              <span class="directory-number directory-achievements">{person.achievements.toLocaleString()}<small>{person.achievements === 1 ? 'achievement' : 'achievements'}</small></span>
+              <span class="directory-mix">
+                <span class="level-stack" role="img" aria-label={`Evidence mix: ${person.evidenceCounts.indirect} indirect, ${person.evidenceCounts.observable} observable, ${person.evidenceCounts['independently-reviewed']} independently reviewed`}>
+                  <i class="level-indirect" style={`width:${evidenceTotal ? person.evidenceCounts.indirect / evidenceTotal * 100 : 0}%`}></i>
+                  <i class="level-observable" style={`width:${evidenceTotal ? person.evidenceCounts.observable / evidenceTotal * 100 : 0}%`}></i>
+                  <i class="level-independently-reviewed" style={`width:${evidenceTotal ? person.evidenceCounts['independently-reviewed'] / evidenceTotal * 100 : 0}%`}></i>
+                </span>
+                <span class="level-stack-labels">
+                  <b>Indirect: {person.evidenceCounts.indirect}</b>
+                  <b>Observable: {person.evidenceCounts.observable}</b>
+                  <b>Independently reviewed: {person.evidenceCounts['independently-reviewed']}</b>
+                </span>
+              </span>
+            </a>;
+          })}
+        </div>
+      </div>
+      <script type="application/json" class="home-vetted-pool" set:html={mostVettedPoolJson}></script>
     </section>
   </section>
 </Base>
@@ -222,5 +278,77 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
     }, { threshold: 0.05 });
     visibilityObserver.observe(carousel);
     resume(1600);
+  });
+</script>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.home-most-vetted').forEach((section) => {
+    const poolElement = section.querySelector<HTMLScriptElement>('.home-vetted-pool');
+    const rows = section.querySelector<HTMLElement>('[data-home-vetted-rows]');
+    if (!poolElement || !rows) return;
+    const pool = JSON.parse(poolElement.textContent || '[]') as Array<{
+      name: string;
+      href: string;
+      endorsers: number;
+      endorsements: number;
+      achievements: number;
+      evidenceCounts: { indirect: number; observable: number; 'independently-reviewed': number };
+    }>;
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const fragment = document.createDocumentFragment();
+    for (const person of pool.slice(0, 10)) {
+      const row = document.createElement('a');
+      row.className = 'directory-row';
+      row.href = person.href;
+      const name = document.createElement('span');
+      name.className = 'directory-name';
+      const nameText = document.createElement('strong');
+      nameText.textContent = person.name;
+      name.append(nameText);
+      row.append(name);
+      const assessorCount = document.createElement('span');
+      assessorCount.className = 'directory-number directory-endorsers';
+      assessorCount.textContent = person.endorsers.toLocaleString();
+      row.append(assessorCount);
+      const endorsementCount = document.createElement('span');
+      endorsementCount.className = 'directory-number directory-endorsements';
+      endorsementCount.textContent = person.endorsements.toLocaleString();
+      row.append(endorsementCount);
+      const achievements = document.createElement('span');
+      achievements.className = 'directory-number directory-achievements';
+      achievements.append(document.createTextNode(person.achievements.toLocaleString()));
+      const achievementLabel = document.createElement('small');
+      achievementLabel.textContent = person.achievements === 1 ? 'achievement' : 'achievements';
+      achievements.append(achievementLabel);
+      row.append(achievements);
+      const evidenceMix = document.createElement('span');
+      evidenceMix.className = 'directory-mix';
+      const stack = document.createElement('span');
+      stack.className = 'level-stack';
+      stack.setAttribute('role', 'img');
+      stack.setAttribute('aria-label', `Evidence mix: ${person.evidenceCounts.indirect} indirect, ${person.evidenceCounts.observable} observable, ${person.evidenceCounts['independently-reviewed']} independently reviewed`);
+      const total = Object.values(person.evidenceCounts).reduce((sum, count) => sum + count, 0);
+      for (const band of ['indirect', 'observable', 'independently-reviewed'] as const) {
+        const segment = document.createElement('i');
+        segment.className = `level-${band}`;
+        segment.style.width = `${total ? person.evidenceCounts[band] / total * 100 : 0}%`;
+        stack.append(segment);
+      }
+      evidenceMix.append(stack);
+      const labels = document.createElement('span');
+      labels.className = 'level-stack-labels';
+      for (const [band, label] of [['indirect', 'Indirect'], ['observable', 'Observable'], ['independently-reviewed', 'Independently reviewed']] as const) {
+        const item = document.createElement('b');
+        item.textContent = `${label}: ${person.evidenceCounts[band]}`;
+        labels.append(item);
+      }
+      evidenceMix.append(labels);
+      row.append(evidenceMix);
+      fragment.append(row);
+    }
+    rows.replaceChildren(fragment);
   });
 </script>
