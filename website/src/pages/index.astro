@@ -1,8 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { listProfilesWithVerifiedImages } from '../lib/records';
+import { formatDomain, listProfiles, listProfilesWithVerifiedImages } from '../lib/records';
 import { sitePath } from '../lib/site';
 
+const cyberDomains = [...new Set(listProfiles().flatMap((profile) => profile.domains))]
+  .filter((domain) => !['unknown', 'unclassified'].includes(domain.trim().toLowerCase()))
+  .sort((a, b) => formatDomain(a).localeCompare(formatDomain(b)));
 const photoPool = listProfilesWithVerifiedImages().map((profile) => ({
   ...profile,
   href: sitePath(`/individuals/${encodeURIComponent(profile.slug)}/`),
@@ -32,18 +35,27 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
       <script type="application/json" class="home-profile-pool" set:html={photoPoolJson}></script>
     </section>
     <div class="simple-home-actions">
-      <a class="simple-home-card simple-home-card-primary" href={sitePath('/directory/')}><span class="simple-home-icon">⌕</span><strong>Find a person</strong><small>Search the directory by name.</small><b>Search by name →</b></a>
-      <a class="simple-home-card" href={sitePath('/domains/')}><span class="simple-home-icon">◈</span><strong>Browse by cyber domain</strong><small>Choose a cybersecurity specialty.</small><b>Search by cyber domain →</b></a>
-      <a class="simple-home-card" href={sitePath('/countries/')}><span class="simple-home-icon">◎</span><strong>Search by country</strong><small>Explore public records connected to assessors around the world.</small><b>Explore countries →</b></a>
-      <a class="simple-home-card" href={sitePath('/assessors/')}><span class="simple-home-icon">◎</span><strong>Search by assessor</strong><small>Find people recognized by a specific assessor.</small><b>Search by assessor →</b></a>
-      <a class="simple-home-card" href={sitePath('/hall-of-fame/')}><span class="simple-home-icon">★</span><strong>Hall of Fame</strong><small>See the top 1,000 in each domain.</small><b>See the leaders →</b></a>
-      <a class="simple-home-card" href={sitePath('/most-vetted/')}><span class="simple-home-icon">✦</span><strong>The Most Vetted</strong><small>Find the people reviewed by the most assessors.</small><b>See the most vetted →</b></a>
-      <a class="simple-home-card" href={sitePath('/most-endorsements/')}><span class="simple-home-icon">◆</span><strong>The Most Endorsements</strong><small>See the top 1,000 people by endorsement count.</small><b>See the leaders →</b></a>
-      <a class="simple-home-card" href={sitePath('/most-achievements/')}><span class="simple-home-icon">✧</span><strong>Top POVS Achievements</strong><small>See the 100 individuals with the most POVS achievements.</small><b>See the achievement leaders →</b></a>
-      <a class="simple-home-card" href={sitePath('/achievements/')}><span class="simple-home-icon">◇</span><strong>POVS Achievements</strong><small>Explore real-world cybersecurity achievements.</small><b>Explore achievements →</b></a>
-      <a class="simple-home-card simple-home-card-coverage" href={sitePath('/stats/')}><span class="simple-home-icon">▥</span><strong>Data coverage</strong><small>Explore assessor statistics and identify gaps in the records.</small><b>Explore data coverage →</b></a>
-      <a class="simple-home-card simple-home-card-contribute" href={sitePath('/contribute/')}><span class="simple-home-icon">＋</span><strong>Contribute</strong><small>Help improve this public, open-source record.</small><b>Learn how to contribute →</b></a>
+      <a class="simple-home-card simple-home-card-primary" href={sitePath('/directory/')}><span class="simple-home-icon">⌕</span><strong>Find a person</strong><small>Search by name.</small></a>
+      <a class="simple-home-card" href={sitePath('/domains/')}><span class="simple-home-icon">◈</span><strong>Search by cyber domain</strong><small>Choose a cybersecurity specialty.</small></a>
+      <a class="simple-home-card" href={sitePath('/countries/')}><span class="simple-home-icon">◎</span><strong>Search by country</strong><small>Find profiles connected to each country.</small></a>
+      <a class="simple-home-card" href={sitePath('/assessors/')}><span class="simple-home-icon">◎</span><strong>Search by assessor</strong><small>Find people recognized by an assessor.</small></a>
+      <a class="simple-home-card" href={sitePath('/hall-of-fame/')}><span class="simple-home-icon">★</span><strong>Hall of Fame</strong><small>Browse leading profiles by domain.</small></a>
+      <a class="simple-home-card" href={sitePath('/most-vetted/')}><span class="simple-home-icon">✦</span><strong>The Most Vetted</strong><small>See profiles reviewed by the most assessors.</small></a>
+      <a class="simple-home-card" href={sitePath('/most-endorsements/')}><span class="simple-home-icon">◆</span><strong>Most Endorsements</strong><small>See profiles with the most endorsements.</small></a>
+      <a class="simple-home-card" href={sitePath('/most-achievements/')}><span class="simple-home-icon">✧</span><strong>Top POVS Achievements</strong><small>See people with the most POVS achievements.</small></a>
+      <a class="simple-home-card" href={sitePath('/achievements/')}><span class="simple-home-icon">◇</span><strong>POVS Achievements</strong><small>Browse cybersecurity achievements.</small></a>
+      <a class="simple-home-card simple-home-card-coverage" href={sitePath('/stats/')}><span class="simple-home-icon">▥</span><strong>Data Coverage</strong><small>Explore assessor statistics and gaps.</small></a>
+      <a class="simple-home-card simple-home-card-contribute" href={sitePath('/contribute/')}><span class="simple-home-icon">＋</span><strong>Contribute</strong><small>Help improve the public record.</small></a>
     </div>
+    <section class="home-domain-section" aria-labelledby="home-domain-title">
+      <header class="home-domain-heading">
+        <h2 id="home-domain-title">Search by cyber domain</h2>
+        <p>Choose a domain to explore related profiles.</p>
+      </header>
+      <nav class="home-domain-grid" aria-label="Cyber domains">
+        {cyberDomains.map((domain) => <a href={sitePath(`/domains/${encodeURIComponent(domain)}/`)}><span>{formatDomain(domain)}</span><span aria-hidden="true">→</span></a>)}
+      </nav>
+    </section>
   </section>
 </Base>
 
