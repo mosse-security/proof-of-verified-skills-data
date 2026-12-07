@@ -194,7 +194,7 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
       name.textContent = profile.name;
       const count = document.createElement('span');
       count.className = 'home-profile-count';
-      count.textContent = `${profile.endorsements.toLocaleString()} endorsements`;
+      count.textContent = `${profile.endorsements.toLocaleString()} ${profile.endorsements === 1 ? 'endorsement' : 'endorsements'}`;
       content.append(name, count);
       card.append(imageFrame, content);
       return card;
