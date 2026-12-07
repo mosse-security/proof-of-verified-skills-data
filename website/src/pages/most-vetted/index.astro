@@ -17,7 +17,7 @@ const people = listProfiles()
   </div>
 
   <div class="directory-table most-vetted-table" aria-label="The Most Vetted">
-    <div class="directory-row directory-header"><span>Name</span><span>Assessors</span><span>Endorsements</span><span>POVS Achievements</span><span>Evidence mix</span></div>
+    <div class="directory-row directory-header"><span>Name</span><span>Assessors</span><span>Endorsements</span><span>Achievements</span><span>Evidence mix</span></div>
     {people.map((person, index) => <a class="directory-row" href={sitePath(`/individuals/${encodeURIComponent(person.slug)}/`)}><span class="directory-name"><strong><span class="directory-rank">{index + 1}</span>{person.name}</strong></span><span class="directory-number directory-endorsers">{person.endorsers.toLocaleString()}</span><span class="directory-number directory-endorsements">{person.endorsements.toLocaleString()}</span><span class="directory-number directory-achievements">{person.achievements.toLocaleString()}<small>{person.achievements === 1 ? 'achievement' : 'achievements'}</small></span><span class="directory-mix"><EvidenceMix counts={person.evidenceCounts} /></span></a>)}
   </div>
 </Base>

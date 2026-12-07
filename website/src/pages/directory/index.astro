@@ -10,7 +10,7 @@ const letters = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 
   <div class="directory-intro"><h1>Individual directory</h1></div>
   <nav class="alphabet-nav" aria-label="Search by first name">{letters.map((letter) => <a class:active={letter === 'A'} aria-current={letter === 'A' ? 'page' : undefined} href={sitePath(`/directory/${letter.toLocaleLowerCase()}/`)}>{letter}</a>)}</nav>
   <section class="directory-table" aria-label="Individuals starting with A">
-    <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Endorsements</span><span>Endorsers</span><span>POVS Achievements</span><span>Evidence mix</span></div>
+    <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Endorsements</span><span>Endorsers</span><span>Achievements</span><span>Evidence mix</span></div>
     {people.map((person) => <a class="directory-row" href={sitePath(`/individuals/${encodeURIComponent(person.slug)}/`)}><span class="directory-name"><strong>{person.name}</strong></span><span class="directory-number directory-endorsements">{person.endorsements.toLocaleString()}</span><span class="directory-number directory-endorsers">{person.endorsers.toLocaleString()}</span><span class="directory-number directory-achievements">{person.achievements.toLocaleString()}<small>{person.achievements === 1 ? 'achievement' : 'achievements'}</small></span><span class="directory-mix"><EvidenceMix counts={person.evidenceCounts} /></span></a>)}
   </section>
 </Base>

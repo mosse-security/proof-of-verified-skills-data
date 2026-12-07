@@ -8,6 +8,7 @@ import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
 import { listCountries } from '../lib/countries';
+import { listChallenges } from '../lib/challenges';
 import { formatDomain, listProfiles, listProfilesWithVerifiedImages } from '../lib/records';
 import { sitePath } from '../lib/site';
 
@@ -15,6 +16,12 @@ const profiles = listProfiles();
 const cyberDomains = [...new Set(profiles.flatMap((profile) => profile.domains))]
   .filter((domain) => !['unknown', 'unclassified'].includes(domain.trim().toLowerCase()))
   .sort((a, b) => formatDomain(a).localeCompare(formatDomain(b)));
+const achievementStats = listChallenges().map((achievement) => ({
+  slug: achievement.slug,
+  title: achievement.title,
+  people: new Set(achievement.matches.map((match) => match.personSlug)).size,
+}));
+const maxAchievementPeople = Math.max(1, ...achievementStats.map((achievement) => achievement.people));
 const mostVettedPool = profiles
   .slice()
   .sort((a, b) => b.endorsers - a.endorsers || b.endorsements - a.endorsements || a.name.localeCompare(b.name))
@@ -101,8 +108,8 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
       <a class="simple-home-card" href={sitePath('/hall-of-fame/')}><span class="simple-home-icon">★</span><strong>Hall of Fame</strong><small>Browse leading profiles by domain.</small></a>
       <a class="simple-home-card" href={sitePath('/most-vetted/')}><span class="simple-home-icon">✦</span><strong>The Most Vetted</strong><small>See profiles reviewed by the most assessors.</small></a>
       <a class="simple-home-card" href={sitePath('/most-endorsements/')}><span class="simple-home-icon">◆</span><strong>Most Endorsements</strong><small>See profiles with the most endorsements.</small></a>
-      <a class="simple-home-card" href={sitePath('/most-achievements/')}><span class="simple-home-icon">✧</span><strong>Top POVS Achievements</strong><small>See people with the most POVS achievements.</small></a>
-      <a class="simple-home-card" href={sitePath('/achievements/')}><span class="simple-home-icon">◇</span><strong>POVS Achievements</strong><small>Browse cybersecurity achievements.</small></a>
+      <a class="simple-home-card" href={sitePath('/most-achievements/')}><span class="simple-home-icon">✧</span><strong>Most Achievements</strong><small>See profiles with the most recognized achievements.</small></a>
+      <a class="simple-home-card" href={sitePath('/achievements/')}><span class="simple-home-icon">◇</span><strong>Achievements</strong><small>Browse recognized cybersecurity achievements.</small></a>
       <a class="simple-home-card simple-home-card-coverage" href={sitePath('/stats/')}><span class="simple-home-icon">▥</span><strong>Data Coverage</strong><small>Explore assessor statistics and gaps.</small></a>
       <a class="simple-home-card simple-home-card-contribute" href={sitePath('/contribute/')}><span class="simple-home-icon">＋</span><strong>Contribute</strong><small>Help improve the public record.</small></a>
     </div>
@@ -133,13 +140,29 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
         </nav>
       </div>
     </section>
+    <section class="home-domain-section home-achievement-section" aria-labelledby="home-achievement-title">
+      <header class="home-domain-heading">
+        <h2 id="home-achievement-title">Search by achievement</h2>
+        <p>Explore professionals with a recognized cybersecurity achievement.</p>
+      </header>
+      <nav class="home-achievement-list" aria-label="Recognized cybersecurity achievements">
+        {achievementStats.map((achievement) => <a class="home-achievement-row" href={sitePath(`/achievements/${achievement.slug}/`)} title={`${achievement.title}: ${achievement.people.toLocaleString()} ${achievement.people === 1 ? 'person' : 'people'}`}>
+          <span class="home-achievement-name">{achievement.title}</span>
+          <span class="home-achievement-bar-track" aria-hidden="true">
+            <span class="home-achievement-bar" style={`width:${achievement.people ? achievement.people / maxAchievementPeople * 100 : 0}%`}></span>
+          </span>
+          <span class="home-achievement-bar-count">{achievement.people.toLocaleString()} {achievement.people === 1 ? 'person' : 'people'}</span>
+          <b aria-hidden="true">→</b>
+        </a>)}
+      </nav>
+    </section>
     <section class="home-domain-section home-most-vetted" aria-labelledby="home-most-vetted-title">
       <header class="home-domain-heading home-most-vetted-heading">
         <h2 id="home-most-vetted-title">Explore the registry</h2>
         <p>Discover cybersecurity professionals whose public work has been assessed by multiple independent assessors. See the findings, evidence, and assessors behind each record.</p>
       </header>
       <div class="directory-table most-vetted-table home-most-vetted-table" aria-label="Randomly selected profiles from The Most Vetted list">
-        <div class="directory-row directory-header"><span>Name</span><span>Assessors</span><span>Endorsements</span><span>POVS Achievements</span><span>Evidence mix</span></div>
+        <div class="directory-row directory-header"><span>Name</span><span>Assessors</span><span>Endorsements</span><span>Achievements</span><span>Evidence mix</span></div>
         <div data-home-vetted-rows>
           {initialMostVetted.map((person) => {
             const evidenceTotal = Object.values(person.evidenceCounts).reduce((sum, count) => sum + count, 0);

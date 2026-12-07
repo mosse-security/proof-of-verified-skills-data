@@ -17,7 +17,7 @@ const people = listProfiles()
   </div>
 
   <section class="directory-table" aria-label="The Most Endorsements">
-    <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Endorsements</span><span>Endorsers</span><span>POVS Achievements</span><span>Evidence mix</span></div>
+    <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Endorsements</span><span>Endorsers</span><span>Achievements</span><span>Evidence mix</span></div>
     {people.map((person, index) => <a class="directory-row" data-endorsement-row href={sitePath(`/individuals/${encodeURIComponent(person.slug)}/`)}><span class="directory-name"><strong><span class="directory-rank">{index + 1}</span>{person.name}</strong></span><span class="directory-number directory-endorsements">{person.endorsements.toLocaleString()}</span><span class="directory-number directory-endorsers">{person.endorsers.toLocaleString()}</span><span class="directory-number directory-achievements">{person.achievements.toLocaleString()}<small>{person.achievements === 1 ? 'achievement' : 'achievements'}</small></span><span class="directory-mix"><EvidenceMix counts={person.evidenceCounts} /></span></a>)}
   </section>
   <div class="directory-pagination pagination"><button type="button" data-endorsement-prev disabled>← Previous</button><span data-endorsement-page>Page 1</span><button type="button" data-endorsement-next>Next →</button></div>

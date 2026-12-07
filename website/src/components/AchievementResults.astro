@@ -20,7 +20,7 @@ const letterUrl = (value: string) => sitePath(`/achievements/${challenge.slug}/$
 
 <div class="challenge-detail-intro">
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href={sitePath('/achievements/')}>Achievements</a><span>/</span><span>{challenge.title}</span></nav>
-  <span class="section-kicker">POVS Achievement</span>
+  <span class="section-kicker">Recognized cybersecurity achievement</span>
   <div class="challenge-detail-title"><h1>{challenge.title}</h1></div>
   <p class="muted">{challenge.description}</p>
   <strong class="challenge-result-count">{people.length.toLocaleString()} matching individuals</strong>
@@ -33,7 +33,7 @@ const letterUrl = (value: string) => sitePath(`/achievements/${challenge.slug}/$
       {letters.map((value) => <a class:list={{ selected: value === selectedLetter }} href={letterUrl(value)}>{value}</a>)}
     </nav>
     {letterPeople.length ? <div class="directory-table challenge-people-directory">
-      <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Endorsements</span><span>Endorsers</span><span>POVS Achievements</span><span>Evidence mix</span></div>
+      <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Endorsements</span><span>Endorsers</span><span>Achievements</span><span>Evidence mix</span></div>
       {letterPeople.map((person) => <a class="directory-row" href={sitePath(`/individuals/${encodeURIComponent(person.slug)}/`)}>
         <span class="directory-name"><strong>{person.name}</strong></span>
         <span class="directory-number directory-endorsements">{person.endorsements.toLocaleString()}</span>

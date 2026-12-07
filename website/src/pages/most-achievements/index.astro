@@ -9,15 +9,15 @@ const people = listProfiles()
   .slice(0, 100);
 ---
 
-<Base home title="Top POVS Achievements | Proof of Verified Skills">
+<Base home title="Profiles with the Most Achievements | Proof of Verified Skills">
   <div class="directory-intro directory-intro-large domain-intro">
     <span class="section-kicker">Achievement leaders</span>
-    <h1>Top POVS Achievements</h1>
-    <p class="muted">The top 100 individuals ranked by the number of POVS achievements they have earned.</p>
+    <h1>Profiles with the Most Achievements</h1>
+    <p class="muted">Profiles with the most recorded cybersecurity achievements recognized through public records.</p>
   </div>
 
-  <section class="directory-table" aria-label="Top POVS Achievements">
-    <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>POVS Achievements</span><span>Endorsements</span><span>Assessors</span><span>Evidence mix</span></div>
+  <section class="directory-table" aria-label="Profiles with the most recognized cybersecurity achievements">
+    <div class="directory-row directory-header" aria-hidden="true"><span>Name</span><span>Achievements</span><span>Endorsements</span><span>Assessors</span><span>Evidence mix</span></div>
     {people.map((person, index) => <a class="directory-row" href={sitePath(`/individuals/${encodeURIComponent(person.slug)}/`)}><span class="directory-name"><strong><span class="directory-rank">{index + 1}</span>{person.name}</strong></span><span class="directory-number directory-achievements">{person.achievements.toLocaleString()}<small>{person.achievements === 1 ? 'achievement' : 'achievements'}</small></span><span class="directory-number directory-endorsements">{person.endorsements.toLocaleString()}</span><span class="directory-number directory-endorsers">{person.endorsers.toLocaleString()}</span><span class="directory-mix"><EvidenceMix counts={person.evidenceCounts} /></span></a>)}
   </section>
 </Base>

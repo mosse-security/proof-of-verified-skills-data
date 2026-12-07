@@ -9,11 +9,11 @@ const matchingChallenges = challenges.filter((challenge) => challenge.matches.le
 const uniquePeople = new Set(challenges.flatMap((challenge) => challenge.matches.map((match) => match.personSlug))).size;
 ---
 
-<Base home title="POVS Achievements | Proof of Verified Skills" description="Explore real-world cybersecurity achievements and discover professionals who have accomplished them.">
+<Base home title="Recognized Cybersecurity Achievements | Proof of Verified Skills" description="Browse cybersecurity achievements recognized through public records and discover the professionals associated with them.">
   <div class="directory-intro directory-intro-large challenges-intro">
     <span class="section-kicker">Achievement registry</span>
-    <h1>POVS Achievements</h1>
-    <p class="muted">Explore real-world cybersecurity achievements and discover professionals who have accomplished them.</p>
+    <h1>Recognized Cybersecurity Achievements</h1>
+    <p class="muted">Browse cybersecurity achievements recognized through public records and discover the professionals associated with them.</p>
   </div>
 
   <section class="challenge-summary" aria-label="Achievement summary">
@@ -22,7 +22,7 @@ const uniquePeople = new Set(challenges.flatMap((challenge) => challenge.matches
     <div><strong>{uniquePeople.toLocaleString()}</strong><span>Unique matching individuals</span></div>
   </section>
 
-  <section class="challenge-catalogue" aria-label="POVS achievements">
+  <section class="challenge-catalogue" aria-label="Recognized cybersecurity achievements">
     <div class="challenge-table">
       <div class="challenge-table-head"><span>Achievement</span><span>People</span><span aria-hidden="true"></span></div>
       {challengeMeta.map((challenge) => <a class="challenge-row" href={sitePath(`/achievements/${challenge.slug}/`)}>
