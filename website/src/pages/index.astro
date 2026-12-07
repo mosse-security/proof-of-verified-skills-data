@@ -63,6 +63,15 @@ const photoPool = listProfilesWithVerifiedImages().map((profile) => ({
 const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
 ---
 <Base home title="Discover cyber professionals with a peer-reviewed track record | Vetted Cyber Talent" description="Explore cybersecurity professionals through public records of their work, with links to evidence and independent review.">
+  <div class="home-loader" data-home-loader role="status" aria-live="polite" aria-label="Loading homepage">
+    <div class="home-loader-content">
+      <img src={sitePath('/vct-logo.png')} alt="Vetted Cyber Talent" />
+      <p>Loading... <span data-home-loader-percent>0</span>%</p>
+      <div class="home-loader-progress" role="progressbar" aria-label="Homepage loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span data-home-loader-fill></span>
+      </div>
+    </div>
+  </div>
   <section class="simple-home">
     <h1>Discover cyber professionals<br />with a peer-reviewed track record</h1>
     <p class="simple-home-intro">Explore public records of cybersecurity research, conference talks, vulnerability findings, and achievements. Each record links to its source and shows who assessed it.</p>
@@ -161,32 +170,69 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
 </Base>
 
 <script>
+  const loader = document.querySelector<HTMLElement>('[data-home-loader]');
+  const loaderPercent = loader?.querySelector<HTMLElement>('[data-home-loader-percent]');
+  const loaderFill = loader?.querySelector<HTMLElement>('[data-home-loader-fill]');
+  const loaderProgress = loader?.querySelector<HTMLElement>('[role="progressbar"]');
+  let initialPhotosLoaded = 0;
+  let initialPhotosTarget = 0;
+  let loaderFinished = false;
+  const finishLoader = () => {
+    if (loaderFinished) return;
+    loaderFinished = true;
+    if (loaderPercent) loaderPercent.textContent = '100';
+    if (loaderFill) loaderFill.style.width = '100%';
+    loaderProgress?.setAttribute('aria-valuenow', '100');
+    window.setTimeout(() => loader?.classList.add('is-done'), 180);
+    window.clearTimeout(loaderFallback);
+  };
+  const loaderFallback = window.setTimeout(finishLoader, 12000);
+
   document.querySelectorAll<HTMLElement>('.home-featured').forEach((carousel) => {
     const track = carousel.querySelector<HTMLElement>('.home-profile-track');
     const poolElement = carousel.querySelector<HTMLScriptElement>('.home-profile-pool');
     if (!track || !poolElement) return;
     const pool = JSON.parse(poolElement.textContent || '[]') as Array<{ name: string; endorsements: number; photo: string; href: string }>;
+    initialPhotosTarget = Math.min(4, pool.length);
+    const markInitialPhotoReady = () => {
+      if (loaderFinished) return;
+      initialPhotosLoaded += 1;
+      const percent = initialPhotosTarget ? Math.round(initialPhotosLoaded / initialPhotosTarget * 100) : 100;
+      if (loaderPercent) loaderPercent.textContent = String(percent);
+      if (loaderFill) loaderFill.style.width = `${percent}%`;
+      loaderProgress?.setAttribute('aria-valuenow', String(percent));
+      if (initialPhotosLoaded >= initialPhotosTarget) finishLoader();
+    };
+    if (!initialPhotosTarget) finishLoader();
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     let nextProfileIndex = 24;
-    const createCard = (profile: typeof pool[number]): HTMLAnchorElement => {
+    const createCard = (profile: typeof pool[number], initial = false): HTMLAnchorElement => {
       const card = document.createElement('a');
       card.className = 'home-profile-card';
       card.href = profile.href;
       const imageFrame = document.createElement('span');
       imageFrame.className = 'home-profile-image';
       const image = document.createElement('img');
-      image.src = profile.photo;
       image.alt = profile.name;
-      image.loading = 'lazy';
+      image.loading = initial ? 'eager' : 'lazy';
       image.decoding = 'async';
+      let initialSettled = false;
+      const settleInitial = () => {
+        if (!initial || initialSettled) return;
+        initialSettled = true;
+        markInitialPhotoReady();
+      };
+      image.addEventListener('load', settleInitial, { once: true });
       image.addEventListener('error', () => {
+        settleInitial();
         card.remove();
         const replacement = pool[nextProfileIndex++];
         if (replacement) track.append(createCard(replacement));
       }, { once: true });
+      image.src = profile.photo;
       imageFrame.append(image);
       const content = document.createElement('span');
       content.className = 'home-profile-content';
@@ -200,8 +246,8 @@ const photoPoolJson = JSON.stringify(photoPool).replace(/</g, '\\u003c');
       return card;
     };
     const fragment = document.createDocumentFragment();
-    for (const profile of pool.slice(0, 24)) {
-      fragment.append(createCard(profile));
+    for (const [index, profile] of pool.slice(0, 24).entries()) {
+      fragment.append(createCard(profile, index < initialPhotosTarget));
     }
     track.append(fragment);
     if (!track.children.length) return;
